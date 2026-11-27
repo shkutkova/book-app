@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="ru" data-look="new">
+{# Новый вид (кука look=v2, переключатель /look): своё меню сбоку, картинка-фон у страницы (data-pg), стили v2.css #}
+{% set V2 = is_v2(request) %}
+{% set p0 = request.url.path %}
+{% set PG = 'home' if p0 == '/' else 'stats' if p0.startswith('/stats') else 'book' if p0.startswith('/book/') else 'lib' %}
+<html lang="ru" data-look="new"{% if V2 %} data-v2 data-pg="{{ PG }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -19,7 +23,12 @@
 <link rel="stylesheet" href="/static/style.css?v={{ CSS_V }}">
 {# Вид сайта: фон от обложки, стекло, веер, привидение-помощник — look.css / look.js поверх style.css.
 #}
+{% if V2 %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap">
+<link rel="stylesheet" href="/static/v2.css?v={{ CSS_V }}">
+{% else %}
 <link rel="stylesheet" href="/static/look.css?v={{ CSS_V }}">
+{% endif %}
 {# Плавная смена страниц. Именно здесь, а не в style.css: из внешнего файла Chrome переход не включал #}
 <style>@view-transition{navigation:auto}</style>
 </head>
@@ -27,11 +36,43 @@
 {# фильтр «жидких» краёв для поиска-капли (fx.js) #}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
   <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>
+{% if V2 %}
+{# фон-картинка страницы: главная — девушка у окна, библиотека и книга — замок академии, статистика — обсерватория; движение — v2.js #}
+<div class="v2-bg" aria-hidden="true"><div class="kb"><img id="v2img" src="/static/img/v2/{{ {'home': 'bg_home', 'stats': 'bg_stats'}.get(PG, 'bg_academy') }}.webp" alt=""></div><canvas id="v2sky"></canvas></div>
+{% else %}
 <div class="look-bg" aria-hidden="true"></div>
+{% endif %}
 {% block nav %}
 {% from "_icons.html" import icon %}
 {% set path = request.url.path %}
 {% set fic_search = path == '/add/book' and request.query_params.get('fanfic') %}
+{% set here = path ~ ('?' ~ request.url.query if request.url.query else '') %}
+{% if V2 %}
+{# Новый вид: меню сбоку; прокручивается вместе со страницей, внизу котик на книжках #}
+{% set in_lib = path.startswith(('/books', '/fanfics', '/series', '/collections', '/book/')) %}
+<aside class="v2-side">
+  <a class="v2-logo" href="/"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M20 2l3.2 12.4L36 17l-12.8 3.4L20 38l-3.2-17.6L4 17l12.8-2.6z"/></svg><span>Spooky<small>Book Universe</small></span></a>
+  <div class="v2-nav" role="navigation" aria-label="Разделы">
+    <a href="/" class="{{ 'on' if path == '/' }}">{{ icon('home', 20) }}<span>Главная</span></a>
+    <a href="/books" class="{{ 'on' if in_lib }}">{{ icon('books', 20) }}<span>Библиотека</span></a>
+    <div class="v2-sub">
+      <a href="/books" class="{{ 'on' if path.startswith('/books') or (path.startswith('/add/book') and not fic_search) }}">Книги</a>
+      <a href="/fanfics" class="{{ 'on' if path.startswith('/fanfics') or path.startswith('/add/ficbook') or fic_search }}">Фанфики</a>
+      <a href="/series" class="{{ 'on' if path.startswith('/series') }}">Серии</a>
+      <a href="/collections" class="{{ 'on' if path.startswith('/collections') }}">Подборки</a>
+    </div>
+    <a href="/stats" class="{{ 'on' if path.startswith('/stats') }}">{{ icon('chart', 20) }}<span>Статистика</span></a>
+  </div>
+  <div class="v2-foot">
+    <a href="/add/book">{{ icon('want_to_read', 18) }}<span>Добавить книгу</span></a>
+    <a href="/add/book?fanfic=1">{{ icon('fanfic', 18) }}<span>Добавить фанфик</span></a>
+    <a href="/workshop" class="{{ 'on' if path.startswith('/workshop') }}">{{ icon('sparkle', 18) }}<span>Мастерская epub</span></a>
+    <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch">{{ icon('refresh', 18) }}<span>Старый вид</span></a>
+    {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">{{ icon('arrow-left', 18) }}<span>Выйти</span></button></form>{% endif %}
+  </div>
+  <img class="v2-cat" src="/static/img/v2/cat.webp" alt="">
+</aside>
+{% else %}
 <nav>
   <a class="logo" href="/" aria-label="Spooky Book Universe">
     <span class="wm" aria-hidden="true"><span>Sp<i class="oo"><i><b></b></i><i><b></b></i></i>ky</span><span>Book</span><em>Universe</em></span></a>
@@ -51,8 +92,10 @@
       <a href="/workshop">Мастерская epub<span>поправить файл: главы, обложка, страницы</span></a>
     </div>
   </details>
+  <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
   {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">Выйти</button></form>{% endif %}
 </nav>
+{% endif %}
 {# Телефон: разделы внизу экрана, как в приложениях #}
 <div class="tabbar" role="navigation" aria-label="Разделы">
   <a href="/" class="{{ 'on' if path == '/' }}">{{ icon('home', 22) }}<span>Главная</span></a>
@@ -63,7 +106,8 @@
   <a href="/stats" class="{{ 'on' if path.startswith('/stats') }}">{{ icon('chart', 22) }}<span>Статистика</span></a>
 </div>
 <button type="button" class="to-top" aria-label="Наверх" title="Наверх">{{ icon('arrow-up', 22) }}</button>
-{# Привидение-помощник: подсказки со страницы (#say-data), глаза следят за курсором — look.js #}
+{# Привидение-помощник: подсказки со страницы (#say-data), глаза следят за курсором — look.js (в новом виде его нет) #}
+{% if not V2 %}
 <div class="bot">
   <p class="bubble off" id="say" aria-live="polite"></p>
   <button type="button" id="ghost" aria-label="Привидение-помощник: следующая подсказка">
@@ -75,6 +119,7 @@
     </svg>
   </button>
 </div>
+{% endif %}
 {% endblock %}
 <div class="wrap">
   {% if not LOGIN_ON() %}<div class="error" role="status">Вход по паролю выключен: не задан APP_PASSWORD. Локально это нормально, на хостинге — обязательно задать.</div>{% endif %}
@@ -170,6 +215,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 <script src="/static/fx.js?v={{ CSS_V }}"></script>
 <script src="/static/glow.js?v={{ CSS_V }}"></script>
 {% block scripts %}{% endblock %}
-<script src="/static/look.js?v={{ CSS_V }}"></script>
+{% if V2 %}<script src="/static/v2.js?v={{ CSS_V }}"></script>
+{% else %}<script src="/static/look.js?v={{ CSS_V }}"></script>{% endif %}
 </body>
 </html>

@@ -94,7 +94,17 @@ templates.env.globals.update(LOGIN_ON=auth.password, STATUS=queries.STATUS_NAMES
                              # ?v=<хеш> у стилей и скриптов: после выкладки браузер берёт новые файлы, а не из кэша
                              CSS_V=hashlib.md5(b"".join((Path(__file__).parent.parent / "static" / f).read_bytes()
                                                         for f in ("style.css", "filters.js", "desc.js", "views.js",
-                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js"))).hexdigest()[:8])
+                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js",
+                                                                  "v2.css", "v2.js", "stats.js"))).hexdigest()[:8])
+
+
+# Второй вид сайта (редизайн, ноябрь 2026): включается переключателем, запоминается в куке look=v2.
+# Старый вид не меняется; новый — templates/home_v2.html + static/v2.css, v2.js поверх общих шаблонов
+def is_v2(request: Request) -> bool:
+    return request.cookies.get("look") == "v2"
+
+
+templates.env.globals.update(is_v2=is_v2)
 
 
 def back(url: str, error: str | None = None) -> RedirectResponse:
@@ -152,9 +162,104 @@ def cover_tone(u: str = ""):
     return {"rgb": covers.tone(u)}
 
 
+@router.get("/look")
+def look(request: Request, to: str = "old", next: str = "/"):
+    """Переключить вид сайта: to=v2 — новый, иначе старый. Возвращаемся на ту же страницу."""
+    resp = RedirectResponse(auth.safe_next(next), status_code=303)
+    if to == "v2":
+        resp.set_cookie("look", "v2", max_age=365 * 86400, path="/", samesite="lax")
+    else:
+        resp.delete_cookie("look", path="/")
+    return resp
+
+
+def usual_days(pages: int | None, tempo: list[dict]) -> int | None:
+    """Сколько дней обычно уходит на книгу такой толщины: медиана по прочитанным ±35% страниц
+    (меньше трёх таких — по всем: медиана «дней на страницу» × страницы). Данных нет — None."""
+    rows = [r for r in tempo if r["days"] and r["pages"]]
+    if not rows or not pages:
+        return None
+    near = sorted(r["days"] for r in rows if abs(r["pages"] - pages) <= pages * 0.35)
+    if len(near) >= 3:
+        return max(1, near[len(near) // 2])
+    per = sorted(r["days"] / r["pages"] for r in rows)
+    return max(1, round(per[len(per) // 2] * pages))
+
+
+LEVELS = [(0, "Ученица"), (50, "Мечтательница"), (150, "Хранительница"), (300, "Архивариус"), (500, "Легенда библиотеки")]
+templates.env.globals.update(LEVELS=LEVELS)  # подсказка «?» у достижений
+
+
+def achievements(d: dict) -> dict:
+    """Достижения нового вида — по настоящим прочтениям. Значок hex{i}.webp — по порядку.
+    Уровень — по числу прочитанных книг (LEVELS), кольцо — сколько пройдено до следующего."""
+    today = date.today()
+    fin = [r for r in d["reads"] if r["finished_at"]]
+    months = {}
+    for r in fin:
+        k = (r["finished_at"].year, r["finished_at"].month)
+        months[k] = months.get(k, 0) + 1
+    best = max(months.values(), default=0)
+    fanfics = sum(1 for r in fin if r["kind"] == "fanfic")
+    big = max((r["pages"] for r in fin), default=0)
+    # самая длинная череда дней подряд, когда была начатая и не дочитанная (или дочитанная в этот день) книга
+    days = set()
+    for r in d["reads"]:
+        a, b = r["started_at"] or r["finished_at"], r["finished_at"] or (today if r["started_at"] else None)
+        if a and b and 0 <= (b - a).days <= 400:
+            days.update(a.toordinal() + i for i in range((b - a).days + 1))
+    # «Дни с книгой» — последние 18 недель (столбец — неделя Пн–Вс): 0 — без книги, 1–3 — сколько книг в процессе, 4 — день, когда дочитала
+    load, done_days = {}, {r["finished_at"].toordinal() for r in fin}
+    for r in d["reads"]:
+        a, b = r["started_at"] or r["finished_at"], r["finished_at"] or (today if r["started_at"] else None)
+        if a and b and 0 <= (b - a).days <= 400:
+            for i in range((b - a).days + 1):
+                load[a.toordinal() + i] = load.get(a.toordinal() + i, 0) + 1
+    mon = today.toordinal() - today.weekday() - 17 * 7
+    cal = [[{"d": date.fromordinal(mon + w * 7 + r),
+             "l": -1 if mon + w * 7 + r > today.toordinal() else 4 if mon + w * 7 + r in done_days else min(load.get(mon + w * 7 + r, 0), 3)}
+            for w in range(18)] for r in range(7)]
+    MN = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+    heads, last = [], None
+    for w in range(18):
+        dd = date.fromordinal(mon + w * 7)
+        heads.append(MN[dd.month - 1] if dd.month != last and (w > 0 or dd.day <= 14) else "")
+        last = dd.month
+    cal_days = sum(1 for row in cal for c in row if c["l"] > 0)
+    streak = run = 0
+    for x in sorted(days):
+        run = run + 1 if x - 1 in days else 1
+        streak = max(streak, run)
+    items = [("Книжный марафон", "10 книг за месяц", best, 10),
+             ("Звезда сезона", "50 оценок «5»", d["fives"], 50),
+             ("Толстый том", "книга от 1000 страниц", big, 1000),
+             ("Королева серий", "5 серий целиком", d["series_done"], 5),
+             ("Рекорд месяца", "20 книг за месяц", best, 20),
+             ("Рецензент", "10 отзывов", d["reviews"], 10),
+             ("Зельевар", "50 фанфиков", fanfics, 50),
+             ("Кошачья компания", "30 дней подряд с книгой", streak, 30)]
+    badges = [{"i": i, "name": n, "rule": rule, "done": have >= need, "have": min(have, need), "need": need}
+              for i, (n, rule, have, need) in enumerate(items)]
+    n = d["finished"] or 0
+    cur = max(i for i, (t, _) in enumerate(LEVELS) if n >= t)
+    nxt = LEVELS[cur + 1] if cur + 1 < len(LEVELS) else None
+    pct = 100 if not nxt else round((n - LEVELS[cur][0]) / (nxt[0] - LEVELS[cur][0]) * 100)
+    return {"badges": badges, "done": sum(b["done"] for b in badges), "level": LEVELS[cur][1], "pct": pct,
+            "books": n, "next": nxt, "cal": cal, "cal_heads": heads, "cal_days": cal_days}
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
     data = queries.home(current_user_id())
+    if is_v2(request):
+        today, tempo = date.today(), data.get("tempo") or []
+        for b in data["reading"]:
+            b["day"] = (today - b["started_at"]).days + 1 if b.get("started_at") else None
+            b["usual"] = usual_days(b.get("pages"), tempo)
+        days = sorted(r["days"] for r in tempo if r["days"])
+        data["board"]["days_per_book"] = days[len(days) // 2] if days else None
+        data["ach"] = achievements(queries.achievements_data(current_user_id()))
+        return templates.TemplateResponse(request, "home_v2.html", {**data, "year": today.year})
     return templates.TemplateResponse(request, "home.html", {**data, "year": date.today().year})
 
 
@@ -177,7 +282,13 @@ def stats(request: Request):
     reads = [{"d": r["finished_at"].isoformat() if r["finished_at"] else None, "id": r["id"],
               "t": r["title"], "c": r["cover_url"], "p": r["pages"],
               "r": float(r["rating"]) if r["rating"] is not None else None,
-              "g": r["genre"], "a": r["authors"]} for r in queries.stats(current_user_id())]
+              "g": r["genre"], "a": r["authors"],
+              "s": r["started_at"].isoformat() if r.get("started_at") else None, "k": r.get("kind")}
+             for r in queries.stats(current_user_id())]
+    if is_v2(request):  # новый вид: плитки, «Дни с книгой», достижения, книги по месяцам, жанры
+        return templates.TemplateResponse(request, "stats_v2.html", {
+            "reads_json": json.dumps(reads, ensure_ascii=False).replace("</", "<\\/"),
+            "year": date.today().year, "ach": achievements(queries.achievements_data(current_user_id()))})
     return templates.TemplateResponse(request, "stats.html", {
         "reads_json": json.dumps(reads, ensure_ascii=False).replace("</", "<\\/"),
         "year": date.today().year,

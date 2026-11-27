@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_v2.html" import ach_card %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+{# Статистика, новый вид (как в примерочной): плитки, «Дни с книгой» + достижения, по месяцам и жанры (на всю ширину), год за годом.
+   Плитки, месяцы и жанры — тот же скрипт, что у старой статистики (static/stats.js: клик по столбику или жанру — книги,
+   «Книги / Страницы», год / «Всё время»); календарь и достижения — на сервере (achievements) #}
+<div class="v2s">
+  <section class="v2-head">
+    <h1 class="v2-heart">Статистика</h1>
+    <p>Твои книжные привычки: что, сколько и когда.</p>
+    <div class="v2-acts v2-period" id="period" role="group" aria-label="Период"></div>
+  </section>
+
+  <div class="t4">
+    <div class="tl al" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:left 75%">{{ icon('finished', 22) }}<b id="k-books">0</b><small id="k-books-t">книг прочитано</small></div>
+    <div class="tl" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ icon('reading', 22) }}<b id="k-pages">0</b><small id="k-pages-t">страниц</small></div>
+    <div class="tl" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ icon('star', 22) }}<b id="k-rating">—</b><small>средняя оценка</small></div>
+    <div class="tl al" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left 35%">{{ icon('calendar', 22) }}<b id="k-days">—</b><small>дней на книгу в среднем</small></div>
+  </div>
+
+  <section class="srow">
+    <article class="gc wide al" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left center;--ps:auto 100%">
+      <div class="half">
+        <div class="ch"><h2 class="v2-heart">Дни с книгой</h2><span class="mut">{{ ach.cal_days }} за 18 недель</span></div>
+        <div class="heat2" role="img" aria-label="Дни, когда была начатая книга, за последние 18 недель">
+          <div class="hm"><span></span>{% for h in ach.cal_heads %}<span>{{ h }}</span>{% endfor %}</div>
+          <div class="hb">
+            {% for row in ach.cal %}<span>{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][loop.index0] }}</span>
+              {% for c in row %}{% if c.l < 0 %}<i class="fut"></i>{% else %}<i data-l="{{ c.l }}" title="{{ c.d.strftime('%d.%m.%Y') }}{{ ' — дочитала' if c.l == 4 else (' — книг в процессе: ' ~ c.l) if c.l else '' }}"></i>{% endif %}{% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        <div class="cal-legend">Без книги<i style="background:rgba(255,255,255,.08)"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i>дочитала</div>
+      </div>
+    </article>
+    {{ ach_card(ach, 8) }}
+
+    <article class="gc wide sm-time" style="--pic:url(/static/img/v2/now_bg.webp);--pp:right 70%;--ps:auto 100%">
+      <div class="half">
+        <div class="ch"><div><h2 id="time-title">По месяцам</h2><p class="lead" id="time-lead"></p></div>
+          <div class="v2-acts">
+            <select id="month-pick" aria-label="Показать книги месяца"></select>
+            <div class="seg small" role="group" aria-label="Считать">
+              <button id="by-books" class="on" type="button" aria-pressed="true">Книги</button>
+              <button id="by-pages" type="button" aria-pressed="false">Страницы</button>
+            </div>
+          </div></div>
+        <div class="chart tall" id="time-chart" style="--series:var(--c1)"></div>
+      </div>
+      <div class="picked" id="time-picked"></div>
+    </article>
+  </section>
+    {# жанры и год за годом — рядом #}
+  <section class="srow2">
+    <article class="gc sm-genre" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:right bottom;--ps:auto 100%">
+      <div><div class="ch"><div><h2 class="v2-heart">Любимые жанры</h2><p class="lead" id="genre-lead"></p></div></div>
+      <div class="donut-wrap" id="genre-chart"></div></div>
+      <div class="picked" id="genre-picked"></div>
+    </article>
+    <section class="gc v2-year"><h2>Год за годом</h2><p class="lead">Сколько книг в каждом месяце. Чем ярче клетка — тем больше.</p>
+    <div class="scroll"><div class="heat" id="year-table"></div></div></section>
+  </section>
+</div>
+<script>
+const READS = {{ reads_json|safe }};
+const THIS_YEAR = {{ year }};
+</script>
+<script src="/static/stats.js?v={{ CSS_V }}"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_v2.html" import ach_card %}
+{% macro plural(n, one, few, many) -%}
+{%- set a = n % 10 -%}{%- set b = n % 100 -%}
+{{ one if a == 1 and b != 11 else (few if 2 <= a <= 4 and (b < 12 or b > 14) else many) }}
+{%- endmacro %}
+{% macro nf(x) -%}{{ '{:,}'.format(x or 0).replace(',', ' ') }}{%- endmacro %}
+{% macro cv(b, cls='') -%}
+<span class="v2cv {{ cls }}">{% if b.cover_url %}<img src="{{ b.cover_url }}" alt="" loading="lazy">{% else %}<span class="img tone-{{ b.id % 6 }}">{{ b.title_ru or b.title }}</span>{% endif %}</span>
+{%- endmacro %}
+{% block content %}
+{# Главная, новый вид (стили — v2.css, веер — v2.js): «Читаю сейчас» веером + «Серии в процессе», 4 плитки, «Следующие на полке» #}
+<div class="v2h">
+  <section class="v2-head">
+    <h1 class="v2-heart" data-greet>Привет</h1>
+    <p>{% if reading %}Сейчас читаешь {{ reading|length }} {{ plural(reading|length, 'историю', 'истории', 'историй') }}.{% else %}Сейчас ничего не читаешь — выбери следующую.{% endif %}
+       {% if board.month_reads %}В этом месяце прочитано: {{ board.month_reads }}.{% endif %}</p>
+    <div class="v2-acts"><a class="v2-btn main" href="/books">Перейти в библиотеку <span aria-hidden="true">→</span></a></div>
+  </section>
+
+  {% set sp = series[:3] %}
+  <section class="v2-grid {{ 'hs' if sp }}">
+    {% set list = reading or shelf.want[:3] %}
+    {% if list %}
+    <article class="gc v2-now" data-fan>
+      <div class="ch"><h2 class="v2-heart">{{ 'Читаю сейчас' if reading else 'Следующие по очереди' }}</h2>{% if list|length > 1 %}<span class="mut"><b data-fan-n>1</b> из {{ list|length }}</span>{% endif %}</div>
+      <div class="fanw">
+        <div class="infos">
+          {% for b in list %}
+          <div class="ni{{ ' on' if loop.first }}">
+            {% if b.kind == 'fanfic' %}<span class="v2-tag">фанфик</span>{% elif b.series and b.series.name %}<span class="v2-tag">{{ b.series.name }}{% if b.series.pos is not none %} · книга {{ b.series.pos }} из {{ b.series.total }}{% endif %}</span>{% endif %}
+            <h3><a href="/book/{{ b.id }}">{{ b.title_ru or b.title }}</a></h3>
+            <p class="by">{{ b.authors or '' }}</p>
+            {% if reading %}
+              {% if b.day %}
+              <span class="pc">{{ b.day }}-й день</span>
+              {% if b.usual %}<div class="tempo"><span style="width:{{ [100, (b.day / b.usual * 100)|round|int]|min }}%"></span><i></i></div>{% endif %}
+              <p class="pg">{% if b.pages %}{{ b.pages }} стр.{% endif %}{% if b.usual %} — обычно такую читаешь за {{ b.usual }} {{ plural(b.usual, 'день', 'дня', 'дней') }}.{% if b.day > b.usual %} Не торопись 🙂{% endif %}{% endif %}</p>
+              {% else %}
+              <p class="pg">{% if b.pages %}{{ b.pages }} стр. · {% endif %}дата начала не указана — поставь её на странице книги, и тут появится «N-й день»</p>
+              {% endif %}
+            {% elif b.pages %}<p class="pg">{{ b.pages }} стр.</p>{% endif %}
+            <div class="v2-acts">
+              {% if reading %}
+              <form method="post" action="/book/{{ b.id }}"><input type="hidden" name="back" value="/"><button class="v2-btn main sm" name="status" value="finished">Прочитано</button></form>
+              {% else %}
+              <form method="post" action="/book/{{ b.id }}"><input type="hidden" name="back" value="/"><button class="v2-btn main sm" name="status" value="reading">Начать читать</button></form>
+              {% endif %}
+              <a class="v2-btn sm" href="/book/{{ b.id }}">Открыть книгу</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="fan2">
+          {% for b in list %}
+          <button type="button" class="{{ 'on' if loop.first }}" data-i="{{ loop.index0 }}" style="--i:{{ loop.index0 }}" aria-label="{{ b.title_ru or b.title }}">{{ cv(b) }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <article class="gc v2-now empty">
+      <div class="ch"><h2 class="v2-heart">Читаю сейчас</h2></div>
+      <p class="pg">Сейчас ничего не читаешь, и очередь «Следующие» пуста.</p>
+      <div class="v2-acts"><a class="v2-btn main sm" href="/books#want_to_read">Выбрать в «Хочу прочитать»</a></div>
+    </article>
+    {% endif %}
+
+    {% if sp %}
+    <article class="gc v2-ser">
+      <div class="ch"><h2>Серии в процессе</h2><a href="/series">Все</a></div>
+      {% for s in sp %}{% set bs = s.books or [] %}
+      <a class="sring" href="/series/{{ s.id }}">
+        <span class="v2cv round">{% if bs and bs[0].cover_url %}<img src="{{ bs[0].cover_url }}" alt="" loading="lazy">{% else %}<span class="img tone-{{ s.id % 6 }}"></span>{% endif %}</span>
+        <span><b>{{ s.name_ru or s.name }}</b><br><small>{{ s.finished_books }} из {{ s.total_books }} {{ plural(s.total_books, 'книги', 'книг', 'книг') }}</small>
+          <span class="serdots">{% for i in range(s.total_books if s.total_books <= 14 else 14) %}<i class="{{ 'd' if i < s.finished_books else 'r' if i == s.finished_books else '' }}"></i>{% endfor %}</span></span>
+      </a>
+      {% endfor %}
+    </article>
+    {% endif %}
+
+    {# 4 плитки с картинками; число — Prata (у Cormorant «старинные» цифры) #}
+    <div class="t4">
+      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:left 75%">{{ icon('finished', 22) }}<b>{{ nf(counts.get('finished', 0)) }}</b><small>{{ plural(counts.get('finished', 0), 'книга прочитана', 'книги прочитано', 'книг прочитано') }}</small></a>
+      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ icon('reading', 22) }}<b>{{ nf(board.year_pages) }}</b><small>страниц за {{ year }}</small></a>
+      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ icon('star', 22) }}<b>{{ (board.avg_rating|string).replace('.', ',') if board.avg_rating is not none else '—' }}</b><small>средняя оценка</small></a>
+      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left 35%">{{ icon('calendar', 22) }}<b>{{ board.days_per_book if board.days_per_book else '—' }}</b><small>{{ plural(board.days_per_book or 0, 'день', 'дня', 'дней') }} на книгу</small></a>
+    </div>
+    {{ ach_card(ach, 5, link=true) }}
+  </section>
+
+  {% if reading and shelf.want %}
+  <section class="nextq"><h2>Следующие на полке</h2>
+    <ol>
+      {% for b in shelf.want %}
+      <li style="--kp:var(--k{{ loop.index0 % 6 }})"><a href="/book/{{ b.id }}"><span class="n">{{ loop.index }}</span>{{ cv(b) }}<b>{{ b.title_ru or b.title }}</b><small>{{ b.authors or '' }}</small>{% if b.pages %}<small>{{ b.pages }} стр.</small>{% endif %}</a></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% elif reading %}
+  <p class="v2-empty">Очередь «Следующие» пуста. На странице книги из «Хочу прочитать» нажми «Читать следующей» — она встанет сюда.</p>
+  {% endif %}
+</div>
+{% endblock %}

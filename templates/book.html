@@ -19,6 +19,8 @@
 {# Сетка: обложка слева, справа название и строка «моё»; ниже описание и метки. На телефоне — одной колонкой #}
 {{ back('/fanfics' if b.kind == 'fanfic' else '/books') }}
 <section class="book-page">
+  {# новый вид: верхний блок «Витрина» — подложка под обложкой, названием и «моим», справа чёткая картинка (v2.css) #}
+  {% if is_v2(request) %}<div class="v2-hero" aria-hidden="true"></div>{% endif %}
   <div class="bp-cover book-cover">{{ cover(b, link=False) }}</div>
 
   <div class="bp-title title-block glass">

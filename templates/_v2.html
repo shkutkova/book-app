@@ -1,0 +1,26 @@
+{# Общие куски нового вида. ach — achievements() из pages.py; n — сколько значков показать (главная — 5, статистика — все 8) #}
+{% macro ach_card(ach, n=8, link=false) -%}
+<article class="gc achc">
+  <div class="ch"><h2 class="v2-heart">Достижения</h2>
+    <span class="ach-r">{% if link %}<a href="/stats">Все</a>{% else %}<span class="mut">{{ ach.done }} из {{ ach.badges|length }}</span>{% endif %}
+      {# «?» в углу: при наведении (или нажатии на телефоне) — за что все значки и уровни #}
+      <span class="ach-help" tabindex="0" role="button" aria-label="За что даются достижения">?
+        <span class="pop" role="tooltip"><b>За что даются значки</b>
+          {% for b in ach.badges %}<span class="row{{ ' ok' if b.done }}"><img src="/static/img/v2/hex{{ b.i }}.webp" alt=""><span><b>{{ b.name }}</b> — {{ b.rule }}<small>{{ 'получено' if b.done else b.have ~ ' из ' ~ b.need }}</small></span></span>{% endfor %}
+          <b>Уровни</b><small class="lv">по числу прочитанных книг: {% for t, nm in LEVELS %}{{ nm }} ({{ 'с ' ~ t if t else 'с начала' }}){{ ', ' if not loop.last }}{% endfor %}</small>
+        </span></span></span></div>
+  <div class="hexes">
+    {% for b in ach.badges[:n] %}
+    {# у каждого значка — всплывашка при наведении: название, за что, сколько набрано #}
+    <span class="hx{{ '' if b.done else ' off' }}" tabindex="0"><img src="/static/img/v2/hex{{ b.i }}.webp" alt="{{ b.name }}">
+      <span class="hxtip" role="tooltip"><b>{{ b.name }}</b>{{ b.rule }}<small>{{ 'Получено ✓' if b.done else 'Набрано ' ~ b.have ~ ' из ' ~ b.need }}</small></span></span>
+    {% endfor %}
+  </div>
+  <div class="lvl2">
+    <div class="ring" style="--p:{{ ach.pct }}"><b>{{ ach.pct }}%</b></div>
+    <div><small>Твой уровень</small><h3>{{ ach.level }}</h3>
+      <div class="prog"><span style="width:{{ ach.pct }}%"></span></div>
+      <small>{% if ach.next %}{{ ach.books }} из {{ ach.next[0] }} книг · до «{{ ach.next[1] }}» {{ ach.next[0] - ach.books }}{% else %}{{ ach.books }} книг — высший уровень{% endif %}</small></div>
+  </div>
+</article>
+{%- endmacro %}

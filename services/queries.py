@@ -46,7 +46,10 @@ def home(user_id: str) -> dict:
                                          'total', (select count(*) from series_books x where x.series_id = s.id))
                   from series_books_ordered o join series s on s.id = o.series_id
                  where o.user_id = %(u)s and o.book_id = b.id
-                 order by s.name limit 1) as series
+                 order by s.name limit 1) as series,
+               -- начало текущего прочтения: «N-й день» в новом виде главной
+               (select max(r.started_at) from reads r
+                 where r.user_id = %(u)s and r.book_id = b.id and r.finished_at is null) as started_at
         from library l join books b on b.id = l.book_id
         where l.user_id = %(u)s and l.status = 'reading'
         order by b.title""", u)
@@ -85,7 +88,15 @@ def home(user_id: str) -> dict:
         from series_progress sp
         where sp.user_id = %(u)s and sp.status = 'in_progress'
         order by sp.is_reading desc, sp.finished_books::float / greatest(sp.total_books, 1) desc, sp.name""", u)
-    return {"counts": counts, "reading": reading, "board": board, "series": series, "shelf": shelf(user_id)}
+    # Новый вид: сколько дней ушло на прочитанные книги (есть обе даты) — «обычный темп» и «дней на книгу»
+    tempo = fetch_all("""
+        select b.pages, (r.finished_at - r.started_at) + 1 as days
+        from reads r join books b on b.id = r.book_id
+        where r.user_id = %(u)s and r.started_at is not null and r.finished_at >= r.started_at""", u)
+    board["avg_rating"] = (fetch_one("""
+        select round(avg(rating), 1) as v from library where user_id = %(u)s and rating is not null""", u) or {}).get("v")
+    return {"counts": counts, "reading": reading, "board": board, "series": series, "shelf": shelf(user_id),
+            "tempo": tempo}
 
 
 def shelf(user_id: str) -> dict:
@@ -117,7 +128,7 @@ def stats(user_id: str) -> list[dict]:
     Книга «Прочитано» без даты окончания — одна строка с finished_at = null:
     она попадает только в статистику «за всё время»."""
     return fetch_all("""
-        select r.finished_at, b.id, coalesce(b.title_ru, b.title) as title, b.cover_url,
+        select r.finished_at, r.started_at, b.kind, b.id, coalesce(b.title_ru, b.title) as title, b.cover_url,
                coalesce(b.pages, 0) as pages, l.rating, g.name as genre,
                (select string_agg(a.name, ', ' order by a.name)
                   from book_authors ba join authors a on a.id = ba.author_id
@@ -129,6 +140,21 @@ def stats(user_id: str) -> list[dict]:
         left join my_genres g on g.id = l.my_genre_id
         where l.user_id = %(u)s and (l.status = 'finished' or r.finished_at is not null)
         order by r.finished_at nulls first""", {"u": user_id})
+
+
+def achievements_data(user_id: str) -> dict:
+    """Для достижений нового вида: все прочтения (даты, страницы, книга/фанфик) и счётчики."""
+    u = {"u": user_id}
+    reads = fetch_all("""
+        select r.started_at, r.finished_at, coalesce(b.pages, 0) as pages, b.kind
+        from reads r join books b on b.id = r.book_id
+        where r.user_id = %(u)s""", u)
+    extra = fetch_one("""
+        select (select count(*) from library where user_id = %(u)s and rating = 5) as fives,
+               (select count(*) from library where user_id = %(u)s and status = 'finished') as finished,
+               (select count(*) from series_progress where user_id = %(u)s and status = 'done') as series_done,
+               (select count(*) from reviews where user_id = %(u)s) as reviews""", u)
+    return {"reads": reads, **extra}
 
 
 # ------------------------------------------------------------------ серии

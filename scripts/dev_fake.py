@@ -22,7 +22,14 @@ rows.append({"finished_at": None, "id": 500, "title": "Без даты", "cover_
 rows.append({"finished_at": date(2025, 11, 3), "id": 501, "title": "Прошлый год", "cover_url": None, "pages": 300,
              "rating": 4, "genre": "Romance", "authors": "Kate Stewart"})
 rows.sort(key=lambda r: (r["finished_at"] is not None, r["finished_at"] or date.min))
+for r in rows:  # новый вид: начало прочтения и книга/фанфик — для «дней на книгу», календаря и достижений
+    r["started_at"] = r["finished_at"] - timedelta(days=random.randint(1, 9)) if r["finished_at"] else None
+    r["kind"] = "fanfic" if r["genre"] == "Fan Fiction" else "book"
 queries.stats = lambda u: rows
+queries.achievements_data = lambda u: {
+    "reads": [{"started_at": r["started_at"], "finished_at": r["finished_at"], "pages": r["pages"], "kind": r["kind"]} for r in rows]
+             + [{"started_at": date.today() - timedelta(days=4), "finished_at": None, "pages": 520, "kind": "book"}],
+    "fives": 54, "finished": 136, "series_done": 22, "reviews": 3}
 COV = "https://assets.hardcover.app/edition/31173970/920e9d065f6a8cd28ac63e6b326607da89bea878.jpeg"
 def B(i, st, kind="book", cov=None, **k):
     d = {"id": i, "kind": kind, "title": f"The Serpent and the Wings of Night {i}" if i % 3 else f"Книга {i}", "title_ru": None,
@@ -89,6 +96,11 @@ def _home4(u):
     h["shelf"] = {"fav": [k(B(200 + i, "finished", cov=COV if i % 2 else None, is_favorite=True)) for i in range(9)],
                   "reading": [k(B(1, "reading", cov=COV)), k(B(2, "reading", kind="fanfic"))],
                   "want": [k(B(300 + i, "want_to_read", is_next=True, cov=COV if i != 1 else None)) for i in range(5)]}
+    # новый вид: начало чтения («N-й день»), дни на прочитанные книги («обычный темп»), средняя оценка
+    for b, d in zip(h["reading"], (5, 12, None)):
+        b["started_at"] = date.today() - timedelta(days=d - 1) if d else None
+    h["tempo"] = [{"pages": p, "days": d} for p, d in [(320, 3), (350, 4), (300, 3), (420, 5), (380, 4), (600, 9), (250, 2), (500, 6)]]
+    h["board"]["avg_rating"] = 4.3
     if HOME_MODE[0] in ("empty", "nonext"):  # /fake/home/… — проверить заглушку «ничего не читаю»
         h["reading"] = []
     if HOME_MODE[0] == "nonext":
