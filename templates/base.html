@@ -72,6 +72,20 @@
   </div>
   <img class="v2-cat" src="/static/img/v2/cat.webp" alt="">
 </aside>
+{# Телефон: меню сбоку скрыто — сверху логотип и «Ещё» с теми же пунктами, что внизу меню #}
+<header class="v2-top">
+  <a class="v2-logo" href="/"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M20 2l3.2 12.4L36 17l-12.8 3.4L20 38l-3.2-17.6L4 17l12.8-2.6z"/></svg><span>Spooky<small>Book Universe</small></span></a>
+  <details class="v2-more">
+    <summary>Ещё {{ icon('chevron', 16) }}</summary>
+    <div class="v2-foot">
+      <a href="/add/book">{{ icon('want_to_read', 18) }}<span>Добавить книгу</span></a>
+      <a href="/add/book?fanfic=1">{{ icon('fanfic', 18) }}<span>Добавить фанфик</span></a>
+      <a href="/workshop" class="{{ 'on' if path.startswith('/workshop') }}">{{ icon('sparkle', 18) }}<span>Мастерская epub</span></a>
+      <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch">{{ icon('refresh', 18) }}<span>Старый вид</span></a>
+      {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">{{ icon('arrow-left', 18) }}<span>Выйти</span></button></form>{% endif %}
+    </div>
+  </details>
+</header>
 {% else %}
 <nav>
   <a class="logo" href="/" aria-label="Spooky Book Universe">
