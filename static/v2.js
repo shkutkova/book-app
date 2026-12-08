@@ -19,6 +19,30 @@
     show(0);
   });
 
+  // ---- название на странице книги / серии — как в старом виде: Unbounded пустым контуром (v2.css), цвет --tc —
+  // пастель сайта, ближайшая по оттенку к цвету обложки (его считает сервер, /cover-tone). Обложка серая или её нет —
+  // у каждой книги свой постоянный цвет из той же палитры. Цвет обложки запоминаем на время сеанса — без мигания
+  const ttl = document.querySelector('.book-page .bp-title h1, .series-head h1');
+  if (ttl) {
+    const PAST = [['#ffe08f', 45], ['#a6ecd0', 156], ['#b5dbff', 209], ['#dacbff', 257], ['#ffcdb5', 19], ['#ffc6e2', 330]];
+    const set = c => ttl.style.setProperty('--tc', c);
+    const near = ([r, g, b]) => {
+      r /= 255; g /= 255; b /= 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+      if (mx < .1 || c / mx < .25) return null;  // серая или почти чёрная обложка (насыщенность — от яркости: тёмно-фиолетовая — цветная)
+      const h = ((mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60 + 360) % 360;
+      const dist = x => Math.min(Math.abs(h - x), 360 - Math.abs(h - x));
+      return PAST.reduce((a, p) => dist(p[1]) < dist(a[1]) ? p : a)[0];
+    };
+    set(PAST[(+location.pathname.split('/')[2] || 0) % PAST.length][0]);
+    const im = document.querySelector('.bp-cover img, .series-books .mini img');
+    const url = im && im.src.startsWith('http') ? im.src : '';
+    const key = 'tc:' + url, saved = url && sessionStorage.getItem(key);
+    if (saved) { if (saved !== '-') set(saved); }
+    else if (url) fetch('/cover-tone?u=' + encodeURIComponent(url)).then(r => r.json())
+      .then(j => { const c = j.rgb && near(j.rgb); sessionStorage.setItem(key, c || '-'); if (c) set(c); }).catch(() => {});
+  }
+
   // ---- фон: картинка страницы на весь экран (без растягивания сверх «покрыть экран»), едва дышит и сдвигается за мышью
   // и при прокрутке; поверх на canvas — вспышки звёзд, золотые искорки, дымка внизу. Главная — картинка справа сверху (hero)
   const img = document.getElementById('v2img'), cv = document.getElementById('v2sky');
