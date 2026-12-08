@@ -19,29 +19,53 @@
     show(0);
   });
 
-  // ---- название на странице книги / серии — как в старом виде: Unbounded пустым контуром (v2.css), цвет --tc —
-  // пастель сайта, ближайшая по оттенку к цвету обложки (его считает сервер, /cover-tone). Обложка серая или её нет —
-  // у каждой книги свой постоянный цвет из той же палитры. Цвет обложки запоминаем на время сеанса — без мигания
+  // ---- названия книг и серий — как в старом виде: страница книги / серии — Unbounded пустым контуром, карточки —
+  // полупрозрачная заливка с контуром (v2.css). Цвет --tc — пастель сайта, ближайшая по оттенку к цвету обложки
+  // (считает сервер, /cover-tone — он скачивает картинку, поэтому только для видимых, по 4 сразу, и запоминаем навсегда).
+  // Серая обложка или её нет — свой постоянный цвет книги/серии (по номеру) из той же палитры
+  const PAST = [['#ffe08f', 45], ['#a6ecd0', 156], ['#b5dbff', 209], ['#dacbff', 257], ['#ffcdb5', 19], ['#ffc6e2', 330]];
+  const near = ([r, g, b]) => {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+    if (mx < .1 || c / mx < .25) return null;  // серая или почти чёрная обложка (насыщенность — от яркости: тёмно-фиолетовая — цветная)
+    const h = ((mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60 + 360) % 360;
+    const dist = x => Math.min(Math.abs(h - x), 360 - Math.abs(h - x));
+    return PAST.reduce((a, p) => dist(p[1]) < dist(a[1]) ? p : a)[0];
+  };
+  const store = (() => { try { return localStorage; } catch { return null; } })();
+  const queue = []; let busy = 0;
+  const pump = () => {
+    while (busy < 4 && queue.length) {
+      const [url, done] = queue.shift(); busy++;
+      fetch('/cover-tone?u=' + encodeURIComponent(url)).then(r => r.json())
+        .then(j => { const c = (j.rgb && near(j.rgb)) || '-'; store?.setItem('tc:' + url, c); done(c); })
+        .catch(() => {}).finally(() => { busy--; pump(); });
+    }
+  };
+  // el — название, id — номер книги/серии, img — обложка; lazy — спрашивать сервер, только когда карточка на экране
+  const tint = (el, id, img, lazy, io) => {
+    const set = c => { if (c && c !== '-') el.style.setProperty('--tc', c); };
+    el.style.setProperty('--tc', PAST[id % PAST.length][0]);
+    const url = img && img.src.startsWith('http') ? img.src : '';
+    if (!url) return;
+    const saved = store?.getItem('tc:' + url);
+    if (saved) return set(saved);
+    const ask = () => { queue.push([url, set]); pump(); };
+    if (lazy && io) { el._ask = ask; io.observe(el); } else ask();
+  };
   const ttl = document.querySelector('.book-page .bp-title h1, .series-head h1');
-  if (ttl) {
-    const PAST = [['#ffe08f', 45], ['#a6ecd0', 156], ['#b5dbff', 209], ['#dacbff', 257], ['#ffcdb5', 19], ['#ffc6e2', 330]];
-    const set = c => ttl.style.setProperty('--tc', c);
-    const near = ([r, g, b]) => {
-      r /= 255; g /= 255; b /= 255;
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
-      if (mx < .1 || c / mx < .25) return null;  // серая или почти чёрная обложка (насыщенность — от яркости: тёмно-фиолетовая — цветная)
-      const h = ((mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60 + 360) % 360;
-      const dist = x => Math.min(Math.abs(h - x), 360 - Math.abs(h - x));
-      return PAST.reduce((a, p) => dist(p[1]) < dist(a[1]) ? p : a)[0];
-    };
-    set(PAST[(+location.pathname.split('/')[2] || 0) % PAST.length][0]);
-    const im = document.querySelector('.bp-cover img, .series-books .mini img');
-    const url = im && im.src.startsWith('http') ? im.src : '';
-    const key = 'tc:' + url, saved = url && sessionStorage.getItem(key);
-    if (saved) { if (saved !== '-') set(saved); }
-    else if (url) fetch('/cover-tone?u=' + encodeURIComponent(url)).then(r => r.json())
-      .then(j => { const c = j.rgb && near(j.rgb); sessionStorage.setItem(key, c || '-'); if (c) set(c); }).catch(() => {});
-  }
+  if (ttl) tint(ttl, +location.pathname.split('/')[2] || 0, document.querySelector('.bp-cover img, .series-books .mini img'));
+  const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); e.target._ask?.(); }
+  }), {rootMargin: '200px'});
+  document.querySelectorAll('.book-card').forEach(card => {
+    const t = card.querySelector('.ttl'), id = +((card.querySelector('a[href^="/book/"]')?.getAttribute('href') || '').split('/')[2]) || 0;
+    if (t) tint(t, id, card.querySelector('.cover img'), true, io);
+  });
+  document.querySelectorAll('.s-card').forEach(card => {
+    const t = card.querySelector(':scope>b'), id = +(card.getAttribute('href') || '').split('/')[2] || 0;
+    if (t) tint(t, id, card.querySelector('.s-covers img'), true, io);
+  });
 
   // ---- фон: картинка страницы на весь экран (без растягивания сверх «покрыть экран»), едва дышит и сдвигается за мышью
   // и при прокрутке; поверх на canvas — вспышки звёзд, золотые искорки, дымка внизу. Главная — картинка справа сверху (hero)
