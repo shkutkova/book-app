@@ -142,7 +142,10 @@ function drawTiles(list) {
   $('k-pages').textContent = num(pages);
   if ($('k-pages-t')) $('k-pages-t').textContent = plural(pages, 'страница', 'страницы', 'страниц');
   $('k-rating').textContent = rated.length ? dec(rated.reduce((s, b) => s + b.r, 0) / rated.length, 1) : '—';
-  $('k-days').textContent = days && dated.length ? dec(days / dated.length, 1) : '—';
+  // «книга каждые N дней»: дни периода ÷ число прочтений (как часто дочитываю, а не сколько читаю одну)
+  const every = days && dated.length ? days / dated.length : null;
+  $('k-days').textContent = every ? dec(every, 1) : '—';
+  if ($('k-days-t')) $('k-days-t').textContent = every ? 'дня' : 'дней';  // всегда с дробью: «3,0 дня», «1,5 дня»
 }
 
 // ---------- по месяцам / по годам

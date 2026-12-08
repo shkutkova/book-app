@@ -1,6 +1,11 @@
 """Чтение данных для страниц. Только SELECT: всё, что меняет базу, — в library.py.
 Каждая функция получает user_id: библиотека, оценки и прочтения у каждого свои."""
+from datetime import date
+
 from db import fetch_all, fetch_one
+
+# С этой даты сроки чтения в «reads» настоящие (до неё — перенос из Notion «для галочки»): от неё — «обычный темп»
+TEMPO_SINCE = date(2026, 9, 1)
 
 STATUS_NAMES = {
     "want_to_read": "Хочу прочитать",
@@ -88,11 +93,13 @@ def home(user_id: str) -> dict:
         from series_progress sp
         where sp.user_id = %(u)s and sp.status = 'in_progress'
         order by sp.is_reading desc, sp.finished_books::float / greatest(sp.total_books, 1) desc, sp.name""", u)
-    # Новый вид: сколько дней ушло на прочитанные книги (есть обе даты) — «обычный темп» и «дней на книгу»
+    # Новый вид: сколько дней ушло на прочитанные книги (есть обе даты) — «обычный темп» и «дней на книгу».
+    # Только с TEMPO_SINCE: раньше даты ставились «для галочки» (начало = конец), и темп выходил «за 1 день»
     tempo = fetch_all("""
         select b.pages, (r.finished_at - r.started_at) + 1 as days
         from reads r join books b on b.id = r.book_id
-        where r.user_id = %(u)s and r.started_at is not null and r.finished_at >= r.started_at""", u)
+        where r.user_id = %(u)s and r.started_at is not null and r.finished_at >= r.started_at
+          and r.finished_at >= %(since)s""", {**u, "since": TEMPO_SINCE})
     board["avg_rating"] = (fetch_one("""
         select round(avg(rating), 1) as v from library where user_id = %(u)s and rating is not null""", u) or {}).get("v")
     return {"counts": counts, "reading": reading, "board": board, "series": series, "shelf": shelf(user_id),
