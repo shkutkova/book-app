@@ -43,9 +43,11 @@
     }
   };
   // el — название, id — номер книги/серии, img — обложка; lazy — спрашивать сервер, только когда карточка на экране
-  const tint = (el, id, img, lazy, io) => {
-    const set = c => { if (c && c !== '-') el.style.setProperty('--tc', c); };
-    el.style.setProperty('--tc', PAST[id % PAST.length][0]);
+  // props — какие переменные ставить (у очереди «Следующие» ещё --kp: им же подсвечены номер и тень обложки)
+  const tint = (el, id, img, lazy, io, props = ['--tc']) => {
+    const put = c => props.forEach(p => el.style.setProperty(p, c));
+    const set = c => { if (c && c !== '-') put(c); };
+    put(PAST[id % PAST.length][0]);
     const url = img && img.src.startsWith('http') ? img.src : '';
     if (!url) return;
     const saved = store?.getItem('tc:' + url);
@@ -62,6 +64,15 @@
     const t = card.querySelector('.ttl'), id = +((card.querySelector('a[href^="/book/"]')?.getAttribute('href') || '').split('/')[2]) || 0;
     if (t) tint(t, id, card.querySelector('.cover img'), true, io);
   });
+  // главная: «Читаю сейчас» (обложки — в веере, по порядку), «Серии в процессе», «Следующие на полке»
+  const bid = a => +((a?.getAttribute('href') || '').split('/')[2]) || 0;
+  const fanImgs = [...document.querySelectorAll('.fan2 button')];
+  document.querySelectorAll('.ni').forEach((ni, i) => {
+    const a = ni.querySelector('h3 a');
+    if (a) tint(ni.querySelector('h3'), bid(a), fanImgs[i]?.querySelector('img'));
+  });
+  document.querySelectorAll('.sring').forEach(s => tint(s.querySelector('b'), bid(s), s.querySelector('img'), true, io));
+  document.querySelectorAll('.nextq li').forEach(li => tint(li, bid(li.querySelector('a')), li.querySelector('img'), true, io, ['--tc', '--kp']));
   document.querySelectorAll('.s-card').forEach(card => {
     const t = card.querySelector(':scope>b'), id = +(card.getAttribute('href') || '').split('/')[2] || 0;
     if (t) tint(t, id, card.querySelector('.s-covers img'), true, io);
