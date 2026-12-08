@@ -136,6 +136,10 @@ details summary{cursor:pointer}
 .books .pos{width:4.5rem;text-align:right;white-space:nowrap}
 .books .pos .move{display:block;margin:.3rem 0 0 auto;font-size:.8rem;font-weight:600}
 .books .pos .move.remove{color:#ff8a7a}
+/* «убрать из серии» у не добавленной книги и «Убрать не добавленные» у заголовка — без режима правки */
+.ser-h{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}.ser-h .unadd{margin-left:auto;font-family:var(--body)}
+.link.unadd{color:#ff8a7a;font-size:.8rem;font-weight:700}.books .link.unadd{display:block;margin:.3rem 0 0 auto}
+.link.unadd:hover{text-decoration:underline}
 
 /* страница книги */
 /* сетка: обложка (220) слева; справа название (тянется до низа обложки) → кнопки вровень с её краем;

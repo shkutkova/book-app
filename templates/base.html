@@ -38,7 +38,7 @@
   <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>
 {% if V2 %}
 {# фон-картинка страницы: главная — девушка у окна, библиотека и книга — замок академии, статистика — обсерватория; движение — v2.js #}
-<div class="v2-bg" aria-hidden="true"><div class="kb"><img id="v2img" src="/static/img/v2/{{ {'home': 'bg_home', 'stats': 'bg_stats'}.get(PG, 'bg_academy') }}.webp" alt=""></div><canvas id="v2sky"></canvas></div>
+<div class="v2-bg" aria-hidden="true"><div class="kb"><img id="v2img" src="/static/img/v2/{{ {'home': 'bg_home', 'stats': 'bg_stats'}.get(PG, 'bg_academy') }}.webp?v=2" alt=""></div><canvas id="v2sky"></canvas></div>
 {% else %}
 <div class="look-bg" aria-hidden="true"></div>
 {% endif %}

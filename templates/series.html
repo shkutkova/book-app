@@ -48,14 +48,18 @@
       </td>
       <td class="right"><span class="badge {{ b.status or '' }}">{{ STATUS.get(b.status, 'Не добавлена') }}</span>
         {% if b.rating %}<div class="stars">{{ b.rating|stars }}</div>{% endif %}
-        {% if b.finished_at %}<div class="muted small">{{ b.finished_at|ru_date }}</div>{% endif %}</td>
+        {% if b.finished_at %}<div class="muted small">{{ b.finished_at|ru_date }}</div>{% endif %}
+        {# не добавленную (подтянулась из Hardcover) можно убрать сразу, без «Изменить серию» #}
+        {% if not edit and not b.status %}<button class="link unadd" formaction="/series/{{ s.id }}/remove/{{ b.id }}"
+                onclick="return confirm('Убрать «{{ (b.title_ru or b.title)|replace("'", "’") }}» из серии? «Обновить из Hardcover» её не вернёт.')"
+                title="Убрать из серии — «Обновить из Hardcover» её не вернёт">убрать из серии</button>{% endif %}</td>
       {% if edit %}<td class="pos">
         {# свой номер — только у основных: дополнительные идут после них #}
         {% if main %}<input name="pos_{{ b.id }}" value="{{ b.my_position|position }}" inputmode="decimal" aria-label="Мой номер для {{ b.title }}" style="width:4rem">{% endif %}
         <button class="link move" formaction="/series/{{ s.id }}/extra/{{ b.id }}" name="extra" value="{{ '1' if main else '0' }}"
                 title="{{ 'Перенести в «Дополнительно» — в прогресс не войдёт' if main else 'Перенести в основные книги' }}">{{ 'в доп.' if main else 'в основные' }}</button>
         {# убрать совсем: лишнее издание из Hardcover; книга из библиотеки в библиотеке остаётся #}
-        <button class="link move remove" formaction="/series/{{ s.id }}/remove/{{ b.id }}"
+        <button class="link move remove" formaction="/series/{{ s.id }}/remove/{{ b.id }}?edit=1"
                 onclick="return confirm('Убрать «{{ (b.title_ru or b.title)|replace("'", "’") }}» из серии?{{ ' Книга останется в твоих книгах.' if b.status else '' }}')"
                 title="Убрать из серии — «Обновить из Hardcover» её не вернёт">убрать</button>
       </td>{% endif %}
@@ -65,7 +69,10 @@
 
 <form method="post" action="/series/{{ s.id }}" class="series-books">
   <div class="card">
-    <h2>Книги {% if s.use_my_order %}<span class="badge">мой порядок</span>{% endif %}</h2>
+    {% set unadded = ((s.books or []) + (s.extras or []))|rejectattr('status')|list %}
+    <h2 class="ser-h">Книги {% if s.use_my_order %}<span class="badge">мой порядок</span>{% endif %}
+      {% if unadded and not edit %}<button class="link unadd" formaction="/series/{{ s.id }}/remove-unadded"
+        onclick="return confirm('Убрать из серии все не добавленные книги ({{ unadded|length }})? Они подтянулись из Hardcover; «Обновить из Hardcover» их не вернёт. Твои книги не тронутся.')">Убрать не добавленные ({{ unadded|length }})</button>{% endif %}</h2>
     <table class="books">{{ rows(s.books) }}</table>
   </div>
   {% if s.extras %}

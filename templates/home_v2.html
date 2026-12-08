@@ -10,7 +10,7 @@
 <span class="v2cv {{ cls }}">{% if b.cover_url %}<img src="{{ b.cover_url }}" alt="" loading="lazy">{% else %}<span class="img tone-{{ b.id % 6 }}">{{ b.title_ru or b.title }}</span>{% endif %}</span>
 {%- endmacro %}
 {% block content %}
-{# Главная, новый вид (стили — v2.css, веер — v2.js): «Читаю сейчас» веером + «Серии в процессе», 4 плитки, «Следующие на полке» #}
+{# Главная, новый вид (стили — v2.css, веер — v2.js): «Читаю сейчас» веером + достижения, 4 плитки + «Серии в процессе», «Следующие на полке» #}
 <div class="v2h">
   <section class="v2-head">
     <h1 class="v2-heart" data-greet>Привет</h1>
@@ -67,6 +67,16 @@
     </article>
     {% endif %}
 
+    {# есть серии в процессе: достижения — справа от «Читаю сейчас», серии — справа от плиток; нет — достижения у плиток #}
+    {% if sp %}{{ ach_card(ach, 5, link=true) }}{% endif %}
+
+    {# 4 плитки с картинками; число — Prata (у Cormorant «старинные» цифры) #}
+    <div class="t4">
+      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:left 75%">{{ icon('finished', 22) }}<b>{{ nf(counts.get('finished', 0)) }}</b><small>{{ plural(counts.get('finished', 0), 'книга прочитана', 'книги прочитано', 'книг прочитано') }}</small></a>
+      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ icon('reading', 22) }}<b>{{ nf(board.year_pages) }}</b><small>страниц за {{ year }}</small></a>
+      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ icon('star', 22) }}<b>{{ (board.avg_rating|string).replace('.', ',') if board.avg_rating is not none else '—' }}</b><small>средняя оценка</small></a>
+      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left 35%">{{ icon('calendar', 22) }}<b>{{ board.days_per_book if board.days_per_book else '—' }}</b><small>{{ plural(board.days_per_book or 0, 'день', 'дня', 'дней') }} на книгу</small></a>
+    </div>
     {% if sp %}
     <article class="gc v2-ser">
       <div class="ch"><h2>Серии в процессе</h2><a href="/series">Все</a></div>
@@ -78,16 +88,7 @@
       </a>
       {% endfor %}
     </article>
-    {% endif %}
-
-    {# 4 плитки с картинками; число — Prata (у Cormorant «старинные» цифры) #}
-    <div class="t4">
-      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:left 75%">{{ icon('finished', 22) }}<b>{{ nf(counts.get('finished', 0)) }}</b><small>{{ plural(counts.get('finished', 0), 'книга прочитана', 'книги прочитано', 'книг прочитано') }}</small></a>
-      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ icon('reading', 22) }}<b>{{ nf(board.year_pages) }}</b><small>страниц за {{ year }}</small></a>
-      <a class="tl" href="/stats" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ icon('star', 22) }}<b>{{ (board.avg_rating|string).replace('.', ',') if board.avg_rating is not none else '—' }}</b><small>средняя оценка</small></a>
-      <a class="tl al" href="/stats" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left 35%">{{ icon('calendar', 22) }}<b>{{ board.days_per_book if board.days_per_book else '—' }}</b><small>{{ plural(board.days_per_book or 0, 'день', 'дня', 'дней') }} на книгу</small></a>
-    </div>
-    {{ ach_card(ach, 5, link=true) }}
+    {% else %}{{ ach_card(ach, 5, link=true) }}{% endif %}
   </section>
 
   {% if reading and shelf.want %}

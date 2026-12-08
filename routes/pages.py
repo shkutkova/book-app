@@ -345,13 +345,23 @@ async def series_extra(request: Request, series_id: int, book_id: int):
 
 
 @router.post("/series/{series_id}/remove/{book_id}")
-async def series_remove_book(series_id: int, book_id: int):
-    """Убрать книгу из серии (кнопка в режиме «Изменить серию»)."""
+async def series_remove_book(series_id: int, book_id: int, edit: bool = False):
+    """Убрать книгу из серии: «убрать» в режиме «Изменить серию» (edit=1 — туда и вернуться) или «×» у не добавленной."""
     try:
         library.remove_from_series(series_id, book_id)
     except library.ValidationError as e:
         return back(f"/series/{series_id}", str(e))
-    return RedirectResponse(f"/series/{series_id}?edit=1", status_code=303)
+    return RedirectResponse(f"/series/{series_id}{'?edit=1' if edit else ''}", status_code=303)
+
+
+@router.post("/series/{series_id}/remove-unadded")
+async def series_remove_unadded(series_id: int):
+    """Убрать из серии все не добавленные книги (подтянулись из Hardcover)."""
+    try:
+        library.remove_unadded_from_series(current_user_id(), series_id)
+    except library.ValidationError as e:
+        return back(f"/series/{series_id}", str(e))
+    return back(f"/series/{series_id}")
 
 
 @router.post("/series/{series_id}/delete")

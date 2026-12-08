@@ -108,11 +108,14 @@ def _home4(u):
     return h
 HOME_MODE = ["normal"]
 queries.home = _home4
+REMOVED = set()  # убранные из серии (кнопки «убрать»)
 EXTRA = {50: True}  # книга -> в «Дополнительно» (перенос кнопкой меняет это)
 def _series(u, sid):
     books = [dict(B(40 + i, st, cov=COV if i % 2 == 0 else None), official_position=i + 1, my_position=None, sort_position=i + 1)
              for i, st in enumerate(["finished", "finished", "reading", "want_to_read"])]
     books.append(dict(B(50, None), official_position=1.5, my_position=None, sort_position=1.5))
+    books.append(dict(B(45, None), official_position=5, my_position=None, sort_position=5))  # не добавлена — «убрать из серии»
+    books = [b for b in books if b["id"] not in REMOVED]
     for b in books:
         b["is_main"] = not EXTRA.get(b["id"], False)
     books.sort(key=lambda b: b["sort_position"])
@@ -140,7 +143,8 @@ queries.books = lambda u: [dict(b, is_next=b["status"] == "want_to_read" and b["
 _lib.save_tags = lambda b, f: print("TAGS", b, dict(f))
 _lib.delete_book = lambda u, b: (print("DELETE", b), "fanfic")[1]
 _lib.set_series_extra = lambda u, s, b, extra: EXTRA.__setitem__(b, extra)
-_lib.remove_from_series = lambda s, b: print("REMOVE", s, b)
+_lib.remove_from_series = lambda s, b: REMOVED.add(b)
+_lib.remove_unadded_from_series = lambda u, s: REMOVED.update({45, 50}) or 2
 _lib.delete_series = lambda s: print("DELETE SERIES", s)
 queries.series_names = lambda: ["Crowns of Nyaxia", "Короны Никсии", "Deception", "Пространство между мирами"]
 from services import catalog as _cat

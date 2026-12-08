@@ -484,6 +484,26 @@ def remove_from_series(series_id: int, book_id: int) -> None:
         _drop_orphan_books(conn, [book_id])
 
 
+def remove_unadded_from_series(user_id: str, series_id: int) -> int:
+    """Убрать из серии все книги, которых нет в твоей библиотеке (подтянулись из Hardcover, читать не будешь).
+    Как «убрать» у одной книги: из каталога уходят, «Обновить из Hardcover» их не вернёт. Возвращает, сколько убрано."""
+    with transaction() as conn:
+        rows = conn.execute("""select sb.book_id, b.hardcover_id from series_books sb join books b on b.id = sb.book_id
+                               where sb.series_id = %s and not exists (
+                                 select 1 from library l where l.book_id = sb.book_id and l.user_id = %s)""",
+                            (series_id, user_id)).fetchall()
+        if not rows:
+            raise ValidationError("В серии нет не добавленных книг")
+        for r in rows:
+            if r["hardcover_id"]:
+                conn.execute("insert into series_removed (series_id, hardcover_id) values (%s, %s) on conflict do nothing",
+                             (series_id, r["hardcover_id"]))
+        ids = [r["book_id"] for r in rows]
+        conn.execute("delete from series_books where series_id = %s and book_id = any(%s::bigint[])", (series_id, ids))
+        _drop_orphan_books(conn, ids)
+    return len(rows)
+
+
 def delete_series(series_id: int) -> None:
     """Удалить серию (например, дубль). Книги из библиотеки остаются со статусами и оценками;
     не добавленные книги, которые были только в этой серии, уходят из каталога."""

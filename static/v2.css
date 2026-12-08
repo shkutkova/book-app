@@ -101,7 +101,7 @@ html[data-v2] a:hover{text-decoration:none}
 .v2-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px;align-items:stretch}
 .v2-now{grid-column:1/-1;min-height:270px;padding:24px 28px;--pic:url(/static/img/v2/now_bg.webp);--pp:center 62%}
 .v2-grid.hs .v2-now{grid-column:1/6}
-.v2-ser{grid-column:6/-1;padding:22px 24px;--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top;--ps:auto 100%}
+.v2-ser{grid-column:5/-1;padding:22px 24px;--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top;--ps:auto 100%}
 .v2-ser::after{-webkit-mask:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.45) 62%,#000 88%);mask:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.45) 62%,#000 88%)}
 .v2-now h2,.v2-now .ni,.v2-ser b,.v2-ser small,.v2-ser h2{text-shadow:0 1px 3px rgba(30,10,70,.8),0 0 18px rgba(40,15,90,.5)}
 .fanw{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,38%);gap:24px;align-items:center}
@@ -130,6 +130,7 @@ html[data-v2] a:hover{text-decoration:none}
 .t4{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .v2-grid .t4{grid-column:1/5;grid-template-columns:repeat(2,minmax(0,1fr))}
 .v2-grid .achc{grid-column:5/-1}
+.v2-grid.hs .achc{grid-column:6/-1}   /* при сериях достижения — справа от «Читаю сейчас», размером как были серии */
 .tl{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:118px;padding:14px 16px;border-radius:22px;color:var(--text);
  background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
 .tl>*{position:relative;z-index:1}
@@ -151,7 +152,7 @@ html[data-v2] a:hover{text-decoration:none}
 .nextq li:hover .n{color:var(--kp)}
 .nextq li:hover .v2cv{transform:scale(1.06);box-shadow:0 20px 44px -14px var(--kp)}
 .v2-empty{color:var(--mut);margin-top:24px}
-@media (max-width:1200px){.v2-grid.hs .v2-now,.v2-ser,.v2-grid .t4,.v2-grid .achc{grid-column:1/-1}.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1200px){.v2-grid.hs .v2-now,.v2-ser,.v2-grid .t4,.v2-grid .achc,.v2-grid.hs .achc{grid-column:1/-1}.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.fanw{grid-template-columns:1fr}.fan2{height:190px;order:-1}.v2-head{min-height:160px}}
 
 /* ---- общие блоки остальных страниц: стекло вместо сливовых карточек */
@@ -159,6 +160,8 @@ html[data-v2] :is(.card,.glass,.book-card){background:var(--glass);-webkit-backd
  border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 26px 50px -30px rgba(8,0,25,.9)}
 html[data-v2] .card,html[data-v2] .glass{border-radius:26px}
 html[data-v2] .book-card{border-radius:22px}
+/* карточки «Книг» и «Фанфиков» — на всю ширину ряда (не меньше 225px), промежутки шире; обложка растёт в тех же пропорциях */
+html[data-v2] .lib:not([data-view=feed]) .cards{grid-template-columns:repeat(auto-fill,minmax(min(225px,calc((100% - 20px) / 2)),1fr));gap:22px 20px}
 html[data-v2] .book-card:hover{background:linear-gradient(90deg,rgba(195,160,245,.42),rgba(160,125,225,.24))}
 html[data-v2] .book-card .au{color:var(--lav)}
 html[data-v2] :is(.seg,.filters button,.find){background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
@@ -190,6 +193,11 @@ html[data-v2] .book-page .title-block>.glow{display:none}
 .v2-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url(/static/img/v2/hero_fic.webp) right center/cover no-repeat;
  -webkit-mask:linear-gradient(90deg,transparent 45%,rgba(0,0,0,.45) 62%,#000 85%);mask:linear-gradient(90deg,transparent 45%,rgba(0,0,0,.45) 62%,#000 85%)}
 html[data-v2] .book-page>:not(.v2-hero){position:relative;z-index:1}
+/* «Моё» (выпадающие статус и «В подборку») — выше описания и меток, иначе списки уходят под них */
+html[data-v2] .book-page>.bp-mine{z-index:5}
+/* список «В подборку» — стекло с размытием, как у статуса: текст описания под ним не просвечивает */
+html[data-v2] .col-pop{background:color-mix(in srgb,#fff 16%,var(--surface) 70%);border:1px solid #ffffff3a;
+ -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 24px 44px -18px #0b0020,inset 0 1px 0 #ffffff40}
 html[data-v2] .book-page .bp-title{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:.4rem}
 html[data-v2] .book-page .bp-title h1{font-size:clamp(2rem,1.2rem + 2.4vw,3rem);text-shadow:0 2px 14px rgba(30,10,70,.6)}
 html[data-v2] .book-page .bp-desc,html[data-v2] .book-page .bp-review{margin-top:1.6rem}
