@@ -13,9 +13,12 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 GEMINI_MODEL = "gemini-2.5-flash"
 GOOGLE_AI = "https://www.google.com/search?udm=50&q="  # udm=50 — режим ИИ
 
-ASK = ("Напиши аннотацию к {what} «{title}»{orig}{authors}{fandoms}{link}. "
-       "Увлекательно расскажи про сюжет, но без спойлеров, и подсвети особые плюсы: атмосфера, герои, их динамика, стиль. "
-       "Формат: 2–3 абзаца, затем строка «Почему это стоит прочитать?» и 3–5 пунктов «Плюс: пояснение». Без ссылок и сносок.")
+# Коротко и по делу: главное — сюжет; пределы и «остановись» — чтобы не лил воду
+ASK = ("Расскажи, о чём {what} «{title}»{orig}{authors}{link}. "
+       "Сюжет — один абзац, 4–6 предложений: герои, завязка, конфликт, что на кону. Живо и конкретно, без спойлеров и общих фраз. "
+       "Затем строка «Почему это стоит прочитать?» и 2–4 пункта «Плюс: пояснение» по одному короткому предложению — "
+       "только особенное именно здесь. Нечего добавить — остановись. Без вступления, выводов, ссылок и сносок.")
+NOT_FOUND = " Не нашлось сведений о сюжете — так и скажи, не выдумывай."
 
 FULL = ASK + """
 Сначала найди {what_acc} в интернете. Если надёжных сведений не нашлось — опирайся только на данные ниже и ничего не выдумывай.
@@ -24,7 +27,7 @@ FULL = ASK + """
 {facts}
 
 Строку перед пунктами оформи так: «**Почему это стоит прочитать?**», пункты — списком вида «- **Плюс:** пояснение».
-Других заголовков и вступлений вроде «Вот аннотация» не нужно. На русском."""
+Других заголовков не нужно. На русском."""
 
 
 class AIError(RuntimeError):
@@ -37,19 +40,20 @@ def enabled() -> bool:
 
 def _fields(b: dict) -> dict:
     fanfic = b.get("kind") == "fanfic"
+    # только авторы: переводчики в запросе лишние
+    authors = ", ".join(a for a in (b.get("authors") or "").split(", ") if a and not a.endswith("(перевод)"))
     return dict(
-        what="фанфику" if fanfic else "книге", what_acc="фанфик" if fanfic else "книгу",
+        what="фанфик" if fanfic else "книга", what_acc="фанфик" if fanfic else "книгу",
         title=b.get("title_ru") or b["title"],
         orig=f" (в оригинале «{b['title']}»)" if b.get("title_ru") else "",
-        authors=f", автор: {b['authors']}" if b.get("authors") else "",
-        fandoms=f", фандом: {', '.join(b['fandoms'])}" if b.get("fandoms") else "",
+        authors=f", автор: {authors}" if authors else "",
         # ссылка на ficbook помогает найти именно этот фанфик
         link=f", {b['source_url']}" if b.get("source_url") else "")
 
 
 def ask_url(b: dict) -> str:
     """Ссылка «Спросить Google ИИ»: запрос короткий — длинный адрес Google обрезает."""
-    return GOOGLE_AI + quote(ASK.format(**_fields(b)))
+    return GOOGLE_AI + quote((ASK + NOT_FOUND).format(**_fields(b)))
 
 
 def write_description(b: dict) -> str:
