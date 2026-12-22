@@ -74,6 +74,28 @@ def simple_md(text: str | None) -> Markup:
     return Markup("".join(out))
 
 
+NOTE_LINK = re.compile(r"\[[^\]]+\]\(https?://[^)\s]+\)|(?:https?://|(?<![\w.@/-])(?:www\.|t\.me/))[^\s<>]+", re.I)
+
+
+def notes_md(text: str | None) -> Markup:
+    """«Мои заметки»: как simple_md, но ссылки — кнопочками. Голая ссылка — «ТЫК», [своё слово](https://...) — своё слово."""
+    def button(m):
+        url = m[0]
+        if url.startswith("["):
+            return url
+        tail = re.search(r"[.,;:!?»\"')]*$", url)[0]  # знаки после ссылки — не её часть
+        if tail.startswith(")") and "(" in url:
+            tail = tail[1:]  # скобка из самого адреса: …/Дюна_(роман)
+        url = url[:len(url) - len(tail)]
+        href = url if re.match(r"https?://", url, re.I) else "https://" + url
+        for a, b in (("(", "%28"), (")", "%29"), ("*", "%2A"), ("[", "%5B"), ("]", "%5D")):
+            href = href.replace(a, b)
+        return f"[ТЫК]({re.sub('^https?', lambda s: s[0].lower(), href, flags=re.I)}){tail}"
+    html = str(simple_md(NOTE_LINK.sub(button, text or "")))
+    # при наведении видно, куда ведёт
+    return Markup(re.sub(r'<a href="(https?://(?:www\.)?([^/"?#]+)[^"]*)"', r'<a class="note-go" title="\2" href="\1"', html))
+
+
 def spoilers(text: str | None) -> Markup:
     """Отзыв: абзацы, а ||кусок|| — спойлер, размыт до нажатия (как в Discord). Всё остальное экранируется"""
     out = []
@@ -85,7 +107,7 @@ def spoilers(text: str | None) -> Markup:
     return Markup("".join(out))
 
 
-templates.env.filters.update(ru_date=ru_date, stars=stars, position=position, md=simple_md, spoilers=spoilers, unquote=unquote)
+templates.env.filters.update(ru_date=ru_date, stars=stars, position=position, md=simple_md, notes_md=notes_md, spoilers=spoilers, unquote=unquote)
 templates.env.globals.update(ai=ai)  # «Спросить Google ИИ» / «Написать с ИИ» на странице книги
 templates.env.globals.update(file_links=library.file_links)  # кнопка «Скачать» своего файла книги
 templates.env.globals.update(KINDLE_ON=kindle.enabled)  # кнопка «Отправить на Kindle» в мастерской

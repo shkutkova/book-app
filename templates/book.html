@@ -201,7 +201,7 @@
     </div>
     {% endif %}
     {% if notes %}
-    <div class="tag-group bp-notes"><h2>Мои заметки</h2><div class="note" tabindex="0" role="group" aria-label="Мои заметки">{{ notes|md }}</div></div>
+    <div class="tag-group bp-notes"><h2>Мои заметки</h2><div class="note" tabindex="0" role="group" aria-label="Мои заметки">{{ notes|notes_md }}</div></div>
     {% endif %}
   </div>
   {% endif %}
@@ -285,6 +285,7 @@
               <select id="kind" name="kind">{% for k, v in [('book', 'Книга'), ('fanfic', 'Фанфик')] %}<option value="{{ k }}" {{ 'selected' if b.kind == k }}>{{ v }}</option>{% endfor %}</select></div>
           </div>
           <label for="notes">Заметки</label><textarea id="notes" name="notes" rows="4">{{ b.notes or '' }}</textarea>
+          <p class="muted small">Вставь ссылку — в заметках она станет кнопочкой «ТЫК». Своё слово на кнопке: [рекомендация](https://…)</p>
           <p class="set-save"><button class="primary">Сохранить</button></p>
         </form>
         {# в серию — уже добавленную книгу: серия ищется по названию, нет такой — создаётся; убрать — на странице серии #}

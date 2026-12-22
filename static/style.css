@@ -193,6 +193,10 @@ details summary{cursor:pointer}
 .bp-notes .note{max-width:34rem;max-height:9.5rem;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;
   padding:.65rem .85rem;border-radius:16px;background:#ffffff12;border:1px solid #ffffff26;font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
 .bp-notes .note :is(p,ul){margin:0 0 .35rem}.bp-notes .note ul{padding-left:1.1rem}.bp-notes .note>:last-child{margin-bottom:0}
+/* ссылка в заметке — кнопочка «ТЫК» (notes_md) */
+.note-go{display:inline-block;padding:.12em .7em;border-radius:999px;background:var(--p-butter);color:var(--ink);font-weight:800;font-size:.92em;line-height:1.45;overflow-wrap:anywhere;vertical-align:baseline}
+.note-go::after{content:" ↗";font-size:.9em}
+.note-go:hover{background:#fff0b8;text-decoration:none}
 /* даты: одна капсула — календарь, «начало …», «конец …» */
 .read-dates{display:flex;align-items:center;gap:.45rem;background:#ffffff12;border:1px solid #ffffff26;border-radius:999px;padding:.35rem .85rem}
 .read-dates>.ic{color:var(--mut)}
