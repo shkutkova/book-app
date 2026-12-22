@@ -249,3 +249,53 @@ html[data-look=new]{
  .dc-dots .now{outline:2px solid #fff;outline-offset:2px}
 }
 @media (max-width:760px){html[data-look=new] .dc-dots{justify-content:center}}
+
+/* ---- «По месяцам» в статистике: столбики-овалы в пастели сайта, без подложки (как в новом виде, но без картинки) */
+html[data-look=new] #time-chart{
+ --bw:min(78%,58px);gap:8px;
+ &.tall{height:300px}
+ .track{padding-top:1.7rem}.track::before{display:none}
+ .fill{border-radius:99px;min-height:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--bar) 78%,#fff),var(--bar));box-shadow:inset 0 -14px 20px -14px #3c146e59,0 14px 24px -16px #000a}
+ .val{font:700 .92rem var(--display);padding-bottom:6px}
+ .col:disabled .fill{min-height:8px;opacity:.28;box-shadow:none}
+ .col[aria-pressed=true] .fill{box-shadow:0 0 0 2.5px var(--text),0 0 24px -4px var(--bar)}
+ .col:nth-child(6n+1){--bar:var(--p-lilac)}.col:nth-child(6n+2){--bar:var(--p-sky)}.col:nth-child(6n+3){--bar:var(--p-mint)}
+ .col:nth-child(6n+4){--bar:var(--p-butter)}.col:nth-child(6n+5){--bar:var(--p-peach)}.col:nth-child(6n){--bar:var(--p-pink)}
+ @media (max-width:640px){gap:3px;&.tall{height:240px}.val{font-size:.7rem}}
+}
+
+/* ---- меню слева (компьютер от 1120px; уже — шапка сверху, телефон — разделы внизу): стеклянная панель, стоит при прокрутке.
+   Открытый раздел — полупрозрачной заливкой своего цвета (--sec) */
+.smenu{display:none}
+@media (min-width:1120px){html[data-look=new]:has(.smenu){
+ nav{display:none}
+ body{padding-left:264px}
+ .wrap{padding-top:1.4rem}
+ /* рядом с меню карточки тянутся на всю ширину — иначе справа пустая полоса */
+ .lib:not([data-view=feed]) .cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+ .smenu{position:fixed;z-index:40;left:14px;top:14px;bottom:14px;width:236px;display:flex;flex-direction:column;gap:1.1rem;padding:1.4rem .9rem 1rem;border-radius:28px;view-transition-name:site-side;
+  background:color-mix(in srgb,var(--sky-deep,#320a68) 52%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:inset 0 0 0 1px #ffffff26,0 26px 50px -30px #000}
+ .smenu a{color:var(--text);font-weight:700;text-decoration:none}
+ .smenu .logo{padding:0 .6rem}
+ .smenu .wm{flex-direction:column;align-items:flex-start;gap:.16em;font-size:1.5rem}
+ .smenu .w2{font-size:.68em;white-space:nowrap}
+ .s-nav{display:grid;gap:.2rem}
+ .s-nav>a,.s-foot>a{display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem;border-radius:16px;transition:background .2s,color .2s}
+ .s-nav a{--sec:var(--p-butter)}.s-nav a[href="/books"]{--sec:var(--p-sky)}.s-nav a[href="/fanfics"]{--sec:var(--p-pink)}
+ .s-nav a[href="/series"]{--sec:var(--p-mint)}.s-nav a[href="/collections"]{--sec:var(--p-peach)}.s-nav a[href="/stats"]{--sec:var(--p-lilac)}
+ /* подразделы «Библиотеки»: мельче, на тонкой черте */
+ .s-sub{display:grid;gap:.1rem;margin:.1rem 0 .3rem 1.42rem;padding-left:.85rem;border-left:1px solid #ffffff30}
+ .s-sub a{padding:.36rem .75rem;border-radius:12px;font-size:.93rem;transition:background .2s,color .2s}
+ .s-nav .ic{flex:none;color:var(--sec)}
+ .s-nav a:hover,.s-foot>a:hover{background:color-mix(in srgb,var(--sec,#fff) 16%,transparent)}
+ .s-nav a.on{background:color-mix(in srgb,var(--sec) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 38%,transparent)}
+ .smenu :focus-visible{outline:2px solid #fff;outline-offset:2px}
+ .s-foot{margin-top:auto;display:grid;gap:.1rem;font-size:.86rem}
+ .s-foot>a{padding-block:.42rem;border-radius:12px;color:color-mix(in srgb,var(--text) 84%,transparent)}.s-foot>a:hover{color:var(--text)}.s-foot>a.on{background:#ffffff24;color:var(--text)}
+ .s-foot>a .ic{flex:none;opacity:.8}
+ .s-look{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.5rem;padding:.8rem .8rem 0;border-top:1px solid #ffffff26}
+ .s-look .nav-look{flex:1;justify-content:space-between;flex-direction:row-reverse}
+ .s-look form{margin:0}
+ .smenu .sky-menu .menu{right:auto;left:0;top:auto;bottom:calc(100% + .8rem)}
+ @media (max-height:760px){.smenu{gap:.6rem;padding-block:.8rem}.s-nav>a{padding-block:.42rem}.s-sub a{padding-block:.22rem}}
+}}

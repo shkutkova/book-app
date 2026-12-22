@@ -87,6 +87,38 @@
   </details>
 </header>
 {% else %}
+{# низ меню и край шапки: «Новый вид», цвет фона (кружочки рисует sky.js; без WebGL2 кнопки нет), «Выйти» #}
+{% macro look_tools() %}
+  <div class="nav-look">
+    <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
+    <details class="sky-menu" hidden>
+      <summary aria-label="Цвет фона" title="Цвет фона"></summary>
+      <div class="menu"><p>Цвет фона</p><div class="sky-row" role="group" aria-label="Цвет фона"></div><p class="sky-name" aria-live="polite"></p></div>
+    </details>
+  </div>
+  {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">Выйти</button></form>{% endif %}
+{% endmacro %}
+{# Компьютер: меню слева (стеклянная панель, стоит на месте при прокрутке). На экранах уже 1120px его нет — шапка сверху; look.css #}
+{% macro side_link(href, name, ic='', on=False, cls='') %}<a href="{{ href }}" class="{{ cls }}{{ ' on' if on }}"{{ ' aria-current=page' if on }}>{% if ic %}{{ icon(ic, 21) }}{% endif %}<span>{{ name }}</span></a>{% endmacro %}
+<aside class="smenu">
+  <a class="logo" href="/" aria-label="Spooky Book Universe"><span class="wm" aria-hidden="true"><span>Sp<i class="oo"><i><b></b></i><i><b></b></i></i>ky</span><span class="w2">Book <em>Universe</em></span></span></a>
+  <div class="s-nav" role="navigation" aria-label="Разделы">
+    {{ side_link('/', 'Главная', 'home', path == '/') }}
+    {# открыт подраздел — подсвечен он; на странице книги — сама «Библиотека» #}
+    {{ side_link('/books', 'Библиотека', 'books', path.startswith('/book/')) }}
+    <div class="s-sub">
+      {% for href, name in [('/books', 'Книги'), ('/fanfics', 'Фанфики'), ('/series', 'Серии'), ('/collections', 'Подборки')] %}
+      {{ side_link(href, name, on=path.startswith(href)) }}{% endfor %}
+    </div>
+    {{ side_link('/stats', 'Статистика', 'chart', path.startswith('/stats')) }}
+  </div>
+  <div class="s-foot">
+    <a href="/add/book" class="{{ 'on' if path == '/add/book' and not fic_search }}">{{ icon('want_to_read', 17) }}<span>Добавить книгу</span></a>
+    <a href="/add/book?fanfic=1" class="{{ 'on' if fic_search or path == '/add/ficbook' }}">{{ icon('fanfic', 17) }}<span>Добавить фанфик</span></a>
+    <a href="/workshop" class="{{ 'on' if path.startswith('/workshop') }}">{{ icon('sparkle', 17) }}<span>Мастерская epub</span></a>
+    <div class="s-look">{{ look_tools() }}</div>
+  </div>
+</aside>
 <nav>
   <a class="logo" href="/" aria-label="Spooky Book Universe">
     <span class="wm" aria-hidden="true"><span>Sp<i class="oo"><i><b></b></i><i><b></b></i></i>ky</span><span>Book</span><em>Universe</em></span></a>
@@ -106,15 +138,7 @@
       <a href="/workshop">Мастерская epub<span>поправить файл: главы, обложка, страницы</span></a>
     </div>
   </details>
-  <div class="nav-look">
-    <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
-    {# цвет фона: кружочки рисует sky.js; без WebGL2 кнопки нет #}
-    <details class="sky-menu" id="sky-menu" hidden>
-      <summary aria-label="Цвет фона" title="Цвет фона"></summary>
-      <div class="menu"><p>Цвет фона</p><div class="sky-row" role="group" aria-label="Цвет фона"></div><p class="sky-name" aria-live="polite"></p></div>
-    </details>
-  </div>
-  {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">Выйти</button></form>{% endif %}
+  {{ look_tools() }}
 </nav>
 {% endif %}
 {# Телефон: разделы внизу экрана, как в приложениях #}

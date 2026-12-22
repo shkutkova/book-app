@@ -5,12 +5,10 @@
 const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
 const MONTHS_NAME = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONTHS_FULL = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
-const PAGE_BUCKETS = [[1,100],[101,200],[201,300],[301,400],[401,500],[501,600],[601,1000],[1001,Infinity]];
-const RATINGS = [1, 2, 3, 4, 5];  // оценки целые: половинок нет
 const SLOTS = ['--c1','--c2','--c3','--c4','--c5','--c6'];
 // Пастель для столбиков: у каждого графика своя гамма [начальный оттенок, размах], внутри — плавный переход,
 // у столбика сверху светлее
-const HUES = {time: [250, 100], rating: [12, 45], pages: [150, 70]};  // сирень→роза, персик→масло, мята→голубой
+const HUES = {time: [250, 100]};  // сирень→роза
 const pastel = (i, n, [from, span]) => {
   const h = (from + i * span / Math.max(n - 1, 1)) % 360;
   return [`hsl(${h} 70% 86%)`, `hsl(${h} 48% 72%)`];
@@ -42,7 +40,7 @@ const genreColors = reads => {
 };
 const GENRE_COLORS = {all: genreColors(READS), book: genreColors(READS.filter(r => r.k !== 'fanfic')), fanfic: genreColors(READS.filter(r => r.k === 'fanfic'))};
 
-// Одна книга — один раз (для жанров, оценок, объёма): берётся последнее прочтение
+// Одна книга — один раз (для жанров и авторов): берётся последнее прочтение
 function unique(list) {
   const m = new Map();
   for (const r of list) m.set(r.id, r);
@@ -206,20 +204,27 @@ function drawTable() {
 
 // ---------- жанры: кольцо
 const pickGenre = picker($('genre-picked'));
-let genreKind = 'all';
-if ($('genre-chart')) {  // книги и фанфики — жанры у них разные
-  const seg = el('div', 'seg small genre-kind'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Чьи жанры');
-  for (const [k, t] of [['all', 'Всё'], ['book', 'Книги'], ['fanfic', 'Фанфики']]) {
-    const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', k === genreKind);
-    b.onclick = () => { genreKind = k; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawGenres(inPeriod()); };
-    seg.append(b);
+// «Всё / Книги / Фанфики» над графиком: жанры и авторы у них разные
+function kindSwitch(chart, label, redraw) {
+  let kind = 'all';
+  if (chart) {
+    const seg = el('div', 'seg small genre-kind'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', label);
+    for (const [k, t] of [['all', 'Всё'], ['book', 'Книги'], ['fanfic', 'Фанфики']]) {
+      const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', k === kind);
+      b.onclick = () => { kind = k; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); redraw(inPeriod()); };
+      seg.append(b);
+    }
+    chart.before(seg);
   }
-  $('genre-chart').before(seg);
+  return () => kind;
 }
+const ofKind = (list, kind) => list.filter(r => kind === 'all' || (r.k === 'fanfic') === (kind === 'fanfic'));
+const works = (kind, n) => kind === 'fanfic' ? plural(n, 'фанфик', 'фанфика', 'фанфиков') : plural(n, 'книга', 'книги', 'книг');
+const genreKindOf = kindSwitch($('genre-chart'), 'Чьи жанры', list => drawGenres(list));
 function drawGenres(list) {
-  const GENRE_COLOR = GENRE_COLORS[genreKind];
-  const word = n => genreKind === 'fanfic' ? plural(n, 'фанфик', 'фанфика', 'фанфиков') : plural(n, 'книга', 'книги', 'книг');
-  const u = unique(list).filter(r => genreKind === 'all' || (r.k === 'fanfic') === (genreKind === 'fanfic')), box = $('genre-chart');
+  const genreKind = genreKindOf(), GENRE_COLOR = GENRE_COLORS[genreKind];
+  const word = n => works(genreKind, n);
+  const u = ofKind(unique(list), genreKind), box = $('genre-chart');
   $('genre-picked').replaceChildren();
   if (!u.length) { $('genre-lead').textContent = ''; return empty(box); }
   const groups = {};
@@ -282,57 +287,23 @@ function drawGenres(list) {
   box.replaceChildren(ring, legend);
 }
 
-// ---------- оценки
-const pickRating = picker($('rating-picked'));
-function drawRatings(list) {
-  const u = unique(list).filter(b => b.r != null);
-  if (!u.length) { $('rating-lead').textContent = ''; return empty($('rating-chart'), 'Оценок за этот период нет'); }
-  const items = RATINGS.map(v => {
-    const l = u.filter(b => Math.round(b.r) === v);
-    return {label: String(v).replace('.', ','), title: `Оценка ${String(v).replace('.', ',')} ★`, list: l, value: l.length};
-  });
-  bars($('rating-chart'), items, pickRating, books, HUES.rating);
-  $('rating-picked').replaceChildren();
-  const best = items.reduce((a, b) => b.value >= a.value ? b : a);
-  const avg = dec(u.reduce((s, b) => s + b.r, 0) / u.length, 1);
-  $('rating-lead').textContent = `Чаще всего ставишь ${best.label} ★ · в среднем ${avg}`;
-}
-
-// ---------- объём
-const pickPages = picker($('pages-picked'));
-function drawPages(list) {
-  const u = unique(list).filter(b => b.p > 0);
-  if (!u.length) { $('pages-lead').textContent = ''; return empty($('pages-chart'), 'Нет данных о страницах'); }
-  const items = PAGE_BUCKETS.map(([lo, hi]) => {
-    const l = u.filter(b => b.p >= lo && b.p <= hi);
-    // подпись короткая, чтобы влезла под столбик: «до 100», «–200»…; полный диапазон — в подсказке
-    const range = hi === Infinity ? '1000+' : `${lo}–${hi}`;
-    const label = hi === Infinity ? '1000+' : lo === 1 ? `до ${hi}` : `–${hi}`;
-    return {label, title: `${range} стр.`, list: l, value: l.length};
-  });
-  bars($('pages-chart'), items, pickPages, books, HUES.pages);
-  $('pages-picked').replaceChildren();
-  const best = items.reduce((a, b) => b.value > a.value ? b : a);
-  const avg = Math.round(u.reduce((s, b) => s + b.p, 0) / u.length);
-  $('pages-lead').textContent = `Чаще всего ${best.title} · в среднем ${num(avg)}`;
-}
-
 // ---------- авторы: топ-5 по числу разных книг
 const pickAuthor = picker($('author-picked'));
+const authorKindOf = kindSwitch($('author-chart'), 'Чьи авторы', list => drawAuthors(list));
 function drawAuthors(list) {
-  const by = {};
-  for (const b of unique(list)) for (const a of (b.a || '').split(', ').filter(Boolean)) (by[a] ??= []).push(b);
+  const by = {}, kind = authorKindOf();
+  for (const b of ofKind(unique(list), kind)) for (const a of (b.a || '').split(', ').filter(Boolean)) (by[a] ??= []).push(b);
   const top = Object.entries(by).sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0])).slice(0, 5);
   const box = $('author-chart'); box.replaceChildren(); $('author-picked').replaceChildren();
   if (!top.length) { $('author-lead').textContent = ''; return empty(box); }
-  $('author-lead').textContent = `Больше всего книг — ${top[0][0]}`;
+  $('author-lead').textContent = `Больше всего ${kind === 'fanfic' ? 'фанфиков' : 'книг'} — ${top[0][0]}`;
   const max = top[0][1].length;
   for (const [name, l] of top) {
     const li = el('li'); const btn = el('button', 'mark'); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
     const bar = el('span', 'hbar'); const fill = el('i'); fill.style.width = (l.length / max * 100) + '%'; bar.append(fill);
     paint(fill, AUTHOR_COLORS[top.findIndex(t => t[0] === name) % AUTHOR_COLORS.length]);
     btn.append(el('span', 'name', name), bar, el('span', 'num', l.length));
-    btn.onclick = () => pickAuthor(name, `${name}: ${books(l.length)}`, l, btn);
+    btn.onclick = () => pickAuthor(name, `${name}: ${l.length} ${works(kind, l.length)}`, l, btn);
     li.append(btn); box.append(li);
   }
 }
@@ -343,8 +314,6 @@ function draw() {
   if (has('k-books')) drawTiles(list);
   if (has('time-chart')) drawTime();
   if (has('genre-chart')) drawGenres(list);
-  if (has('rating-chart')) drawRatings(list);
-  if (has('pages-chart')) drawPages(list);
   if (has('author-chart')) drawAuthors(list);
 }
 draw(); if ($('year-table')) drawTable();

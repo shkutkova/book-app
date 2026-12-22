@@ -1,5 +1,5 @@
 // Фон старого вида — «Туманность»: облака света и звёздная пыль (WebGL2), едет при прокрутке (--sc из look.js).
-// Цвет выбирается в шапке (#sky-menu) и помнится на этом устройстве; «Случайный» (так сначала) — новый на каждый заход:
+// Цвет выбирается в меню слева или в шапке (.sky-menu) и помнится на этом устройстве; «Случайный» (так сначала) — новый на каждый заход:
 // один и тот же, пока ходишь по страницам, другой — в новой вкладке или после получаса без сайта, без повторов подряд. Скрипт стоит сразу после .look-bg, чтобы фон был с первого кадра.
 // Нет WebGL2 — остаётся прежний фон из look.css; «меньше движения» в системе — картинка стоит.
 (() => {
@@ -36,16 +36,16 @@
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', PAL[sky.pal][0]);
     showMenu();
   }
-  let menu = null;
+  let menus = [];   // их два: в меню слева и в шапке (виден один)
   function showMenu() {   // отметить выбранное и подписать
-    if (!menu) return;
     const pick = read(localStorage, 'skyPick'), random = !PAL[pick];
-    menu.style.setProperty('--sw', swatch(sky.pal));
-    menu.querySelectorAll('.sky-row button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sky === (random ? 'random' : pick)));
-    menu.querySelector('.sky-name').textContent = random ? `Случайный: ${NAME[sky.pal]}` : NAME[pick];
+    for (const menu of menus) {
+      menu.style.setProperty('--sw', swatch(sky.pal));
+      menu.querySelectorAll('.sky-row button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sky === (random ? 'random' : pick)));
+      menu.querySelector('.sky-name').textContent = random ? `Случайный: ${NAME[sky.pal]}` : NAME[pick];
+    }
   }
-  function buildMenu(redraw) {
-    const m = document.getElementById('sky-menu'); if (!m) return;
+  function buildMenu(m, redraw) {
     const row = m.querySelector('.sky-row');
     for (const n of [...Object.keys(PAL), 'random']) {
       const b = document.createElement('button'), text = NAME[n] || 'Случайный — новый при каждом заходе';
@@ -57,7 +57,7 @@
       b.onclick = () => { save(localStorage, 'skyPick', n === 'random' ? null : n); choose(n === 'random'); redraw(); };
       row.append(b);
     }
-    menu = m; m.hidden = false; showMenu();
+    menus.push(m); m.hidden = false; showMenu();
     document.addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
     m.addEventListener('keydown', e => { if (e.key === 'Escape') { m.open = false; m.querySelector('summary').focus(); } });
   }
@@ -127,10 +127,10 @@ void main(){
   host.append(cv); host.classList.add('sky');
   if (still) setTimeout(() => { was = 0; draw(); }, 1500);   // цвет книги узнаётся чуть позже
   else requestAnimationFrame(tick);
-  addEventListener('DOMContentLoaded', () => buildMenu(again));   // шапка ниже по странице
+  addEventListener('DOMContentLoaded', () => document.querySelectorAll('.sky-menu').forEach(m => buildMenu(m, again)));   // шапка ниже по странице
   addEventListener('resize', () => { if (!lost) { size(); draw(); } });
   // телефон забрал видеопамять — возвращаемся к прежнему фону
-  cv.addEventListener('webglcontextlost', () => { lost = true; cv.remove(); host.classList.remove('sky'); if (menu) menu.hidden = true; });
+  cv.addEventListener('webglcontextlost', () => { lost = true; cv.remove(); host.classList.remove('sky'); menus.forEach(m => m.hidden = true); });
   // ушла — запоминаем когда; вернулась через полчаса и позже — новый цвет
   document.addEventListener('visibilitychange', () => { if (document.hidden) touch(); else { choose(); again(); } });
   addEventListener('pagehide', touch);
