@@ -25,14 +25,14 @@
 
   <div class="bp-title title-block glass">
     {% set f = file_links(b.file_url) %}
-    {# справа сверху — «Следующая» и огонёк избранного #}
+    {# справа сверху — «Следующая» и огонёк избранного; на телефоне — в ряду кнопок внизу блока, подписи .lbl видны там #}
     <div class="corner">
       {# «Следующая» — кружок у огонька, только у «Хочу прочитать»: пустой — нет, голубой — на полке «Следующие». Нажатие переключает #}
       {% if b.in_library and b.status == 'want_to_read' %}
       <form method="post" action="/book/{{ b.id }}/next" class="next-corner">
         <input type="hidden" name="is_next" value="{{ '' if b.is_next else 'on' }}">
         {% set nt = 'Следующая — нажми, чтобы убрать с полки «Следующие»' if b.is_next else 'Читать следующей' %}
-        <button class="next-round {{ 'on' if b.is_next }}" aria-pressed="{{ 'true' if b.is_next else 'false' }}" aria-label="{{ nt }}" title="{{ nt }}">{{ icon('next', 20) }}</button>
+        <button class="next-round {{ 'on' if b.is_next }}" aria-pressed="{{ 'true' if b.is_next else 'false' }}" aria-label="{{ nt }}" title="{{ nt }}">{{ icon('next', 20) }}<span class="lbl">Следующая</span></button>
       </form>
       {% endif %}
       {% if b.in_library %}
@@ -40,7 +40,7 @@
         <input type="hidden" name="is_favorite" value="{{ '' if b.is_favorite else 'on' }}">
         <button class="fav-round {{ 'on' if b.is_favorite }}" aria-pressed="{{ 'true' if b.is_favorite else 'false' }}"
                 aria-label="{{ 'Убрать из избранного' if b.is_favorite else 'В избранное' }}"
-                title="{{ 'Убрать из избранного' if b.is_favorite else 'В избранное' }}">{{ icon('flame', 22) }}</button>
+                title="{{ 'Убрать из избранного' if b.is_favorite else 'В избранное' }}">{{ icon('flame', 22) }}<span class="lbl">{{ 'В избранном' if b.is_favorite else 'В избранное' }}</span></button>
       </form>
       {% endif %}
     </div>
@@ -245,7 +245,7 @@
 
 {# Окно настроек — вкладками-плитками: «Книга» (о книге + обложка слева, описание справа), «Синхронизация»
    (Hardcover, ficbook, файл), «Прочтения», «Метки». Каждая часть — своя форма: сохранение берёт только поля
-   из формы, остальное не трогает. После сохранения окно открывается снова на той же вкладке #}
+   из формы, остальное не трогает. После сохранения страница перезагружается, окно закрыто #}
 {% set has_fic = b.source_url and 'ficbook.net' in b.source_url %}
 {% set blocks = [('book', 'Книга', 'pencil', 'названия, обложка, описание'), ('sync', 'Синхронизация', 'refresh', 'Hardcover, ficbook, файл')]
                + ([('reads', 'Прочтения', 'calendar', 'даты, «Перечитала»'), ('tags', 'Метки', 'tag', 'жанры, настроение, предупреждения')] if b.in_library else []) %}
@@ -448,11 +448,14 @@
     <fieldset class="rv-step" data-title="Что зацепило">
       <legend><span class="rv-n">2 из 3 · </span>Что зацепило</legend>
       <p class="rv-q">Настроение</p>
-      <div class="rv-opts">{% for k, v in RV.moods.items() %}<label class="ck"><input type="checkbox" name="moods" value="{{ k }}" {{ 'checked' if k in (rv.moods or []) }}><span>{{ v }}</span></label>{% endfor %}</div>
+      <div class="rv-opts">{% for k, v in RV.moods.items() if k not in RV.moods_hidden or k in (rv.moods or []) %}<label class="ck"><input type="checkbox" name="moods" value="{{ k }}" {{ 'checked' if k in (rv.moods or []) }}><span>{{ v }}</span></label>{% endfor %}</div>
       <p class="rv-q">Тропы, которые понравились</p>
-      <div class="rv-opts tropes">{% for t in RV.tropes %}<label class="ck"><input type="checkbox" name="tropes" value="{{ t }}" {{ 'checked' if t in b.tropes }}><span>{{ t }}</span></label>{% endfor %}</div>
+      {% for group, names in RV.tropes.items() %}
+      <p class="rv-sub">{{ group }}</p>
+      <div class="rv-opts tropes">{% for t in names %}<label class="ck"><input type="checkbox" name="tropes" value="{{ t }}" {{ 'checked' if t in b.tropes }}><span>{{ t }}</span></label>{% endfor %}</div>
+      {% endfor %}
       <label class="rv-q" for="rv-new">Свой троп <span class="muted small">— через запятую</span></label>
-      <input id="rv-new" name="new_tropes" type="text" maxlength="300" placeholder="например: соседи по комнате, ведьмы">
+      <input id="rv-new" name="new_tropes" type="text" maxlength="300" placeholder="например: соседи по комнате, пираты">
     </fieldset>
 
     <fieldset class="rv-step" data-title="Итог">
@@ -492,7 +495,16 @@
 {% block scripts %}
 <script src="/static/desc.js?v={{ CSS_V }}"></script>
 <script>
-// Настройки — окно с вкладками. После сохранения (страница перезагружается) окно открывается снова на той же вкладке
+// Список подборок не вылезает за край экрана: сдвигаем влево ровно на лишнее
+document.querySelector('.col-menu')?.addEventListener('toggle', e => {
+  const pop = e.target.querySelector?.('.col-pop');
+  if (!pop || !e.target.open) return;
+  pop.style.left = '';
+  const extra = pop.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+  if (extra > 0) pop.style.left = -extra + 'px';
+});
+
+// Настройки — окно с вкладками. После сохранения (страница перезагружается) окно остаётся закрытым
 (() => {
   const dlg = document.getElementById('settings');
   const tabs = [...dlg.querySelectorAll('.set-nav [data-block]')], blocks = [...dlg.querySelectorAll('.set-block')];
@@ -500,19 +512,12 @@
     tabs.forEach(t => { const on = t.dataset.block === key; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     blocks.forEach(s => s.hidden = s.id !== 'set-' + key);
   };
-  const open = key => { pick(key || tabs[0].dataset.block); dlg.showModal(); dlg.focus(); };  // фокус — на окно, а не на «Закрыть»
+  const open = () => { pick(tabs[0].dataset.block); dlg.showModal(); dlg.focus(); };  // фокус — на окно, а не на «Закрыть»
   tabs.forEach(t => t.onclick = e => { e.preventDefault(); pick(t.dataset.block); });
   document.getElementById('open-settings').onclick = () => open();
   dlg.querySelector('[data-close]').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });  // клик по затемнению
-  const remember = key => { try { sessionStorage.setItem('settingsTab', key); } catch {} };
-  dlg.addEventListener('submit', e => {
-    if (!e.target.action.endsWith('/delete')) remember(tabs.find(t => t.classList.contains('on'))?.dataset.block || '');
-  });
-  document.getElementById('covers').addEventListener('submit', () => { if (dlg.open) remember('book'); });  // выбрала обложку
-  let again = null;
-  try { again = sessionStorage.getItem('settingsTab'); sessionStorage.removeItem('settingsTab'); } catch {}
-  if (again && tabs.some(t => t.dataset.block === again)) open(again); else pick(tabs[0].dataset.block);
+  pick(tabs[0].dataset.block);
 })();
 
 // Отзыв — окно по шагам: «Дальше»/«Назад», «Пропустить» — к следующему шагу (на последнем — сохранить).
@@ -544,11 +549,12 @@
   let i = 0;
   const go = n => {
     i = Math.max(0, Math.min(steps.length - 1, n));
+    if (dlg.contains(document.activeElement)) document.activeElement.blur();  // iPhone: сначала убрать клавиатуру, потом прятать поле — иначе окно уезжает за экран
     steps.forEach((s, k) => s.hidden = k !== i);
     dots.forEach((d, k) => d.classList.toggle('on', k <= i));
     const last = i === steps.length - 1;
     prev.hidden = i === 0; next.hidden = last; save.hidden = !last; skip.hidden = last;
-    dlg.querySelector('form').scrollTop = 0;
+    dlg.scrollTop = dlg.querySelector('form').scrollTop = 0;
   };
   next.onclick = skip.onclick = () => go(i + 1);
   prev.onclick = () => go(i - 1);
@@ -562,7 +568,7 @@
   document.querySelectorAll('[data-review]').forEach(b => b.onclick = () => { go(0); dlg.showModal(); });
   go(0);
   if (dlg.hasAttribute('data-auto')) {
-    dlg.showModal();
+    setTimeout(() => dlg.showModal(), 350);  // после плавной смены страниц — не поверх неё
     history.replaceState(null, '', location.pathname);  // чтобы F5 не открывал окно снова
   }
 })();

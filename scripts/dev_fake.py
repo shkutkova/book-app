@@ -177,8 +177,8 @@ _lib.save_book = lambda u, b, f: EDITS.setdefault(b, {}).update(
 REVIEWS = {9: {"summary": "Кассандра служит богу смерти и ищет убийцу. Медленно, мрачно, а финал ||убийца — её наставник, и она его отпускает||.\nВторая книга — обязательно.",
                "is_spoiler": False, "moods": ["dark", "tense", "emotional"], "pace": "medium", "driven": "mix",
                "liked": ["characters", "atmosphere"], "reread": "maybe"}}
-BOOK_TROPES = {9: ["враги → возлюбленные", "морально серый герой"]}
-MY_TROPES = ["ангст", "слоуберн", "враги → возлюбленные"]
+BOOK_TROPES = {9: ["Enemies to lovers", "морально серый герой"]}
+MY_TROPES = ["ангст", "Enemies to lovers"]
 _bk5 = queries.book_detail
 queries.book_detail = lambda u, bid: dict(_bk5(u, bid), review=REVIEWS.get(bid), tropes=BOOK_TROPES.get(bid, []))
 queries.tropes = lambda u: MY_TROPES

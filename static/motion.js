@@ -73,4 +73,40 @@
       prev = NUM.test(text) ? value(text) : 0;
     }).observe(el, {childList: true, characterData: true, subtree: true});
   });
+
+  // ---- загрузка: сразу после нажатия — полоска сверху и плашка с привидением («Загружаю…» / «Сохраняю…»), пока не откроется новая страница.
+  // Показ с задержкой — в CSS (.pl): быстрые переходы не мигают. Долго — сайт на бесплатном Render засыпает, так и пишем
+  let pl = null, slow, stop;
+  const loaded = () => { clearTimeout(slow); clearTimeout(stop); pl?.remove(); pl = null; };
+  const loading = window.pageLoading = (text = 'Загружаю…') => {
+    loaded();
+    pl = document.createElement('div'); pl.className = 'pl';
+    pl.innerHTML = '<i class="pl-bar"></i><p role="status"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#fff6ea" d="M60 8c-28 0-44 22-44 50v58c0 6 6 8 10 4l8-8 10 10c2 2 5 2 7 0l9-10 9 10c2 2 5 2 7 0l10-10 8 8c4 4 10 2 10-4V58c0-28-16-50-44-50z"/><g fill="#26113f"><ellipse cx="46" cy="56" rx="7" ry="10"/><ellipse cx="78" cy="56" rx="7" ry="10"/></g></svg><span></span></p>';
+    const say = pl.querySelector('span'); say.textContent = text;
+    document.body.append(pl);
+    slow = setTimeout(() => { say.textContent = 'Ещё немного, сайт просыпается…'; }, 8000);
+    stop = setTimeout(loaded, 90000);  // переход отменили — не висеть вечно
+  };
+  // на window — после всех обработчиков страницы: если переход отменён (preventDefault), загрузки нет
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented && !a.matches('[data-back]')) return;  // «Назад» отменяет ссылку, но уходит по истории
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.origin !== location.origin) return;
+    if (a.hash && a.pathname === location.pathname && a.search === location.search) return;  // якорь на этой же странице
+    const tab = a.closest('.tabbar');
+    if (tab) { tab.querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); }  // раздел подсвечивается сразу
+    loading();
+  });
+  addEventListener('submit', e => {
+    if (e.defaultPrevented || (e.target.target && e.target.target !== '_self')) return;
+    e.target.closest('dialog[open]')?.close();  // окно закрываем сразу: видно страницу и «Сохраняю…», а не затемнение
+    loading((e.target.method || '').toLowerCase() === 'post' ? 'Сохраняю…' : 'Ищу…');
+  });
+  addEventListener('pageshow', e => {  // «Назад» вернул страницу из памяти
+    if (!e.persisted) return;
+    loaded();
+    document.querySelectorAll('.tabbar a').forEach(x => x.classList.toggle('on', x === tabOn));
+  });
+  const tabOn = document.querySelector('.tabbar a.on');
 })();

@@ -58,7 +58,7 @@
     });
     if (fan[i].dataset.k) amb(base = fan[i].dataset.k);
   };
-  fan.forEach((f, i) => f.addEventListener('click', () => f.classList.contains('act') ? location.assign(f.dataset.href) : pick(i)));
+  fan.forEach((f, i) => f.addEventListener('click', () => f.classList.contains('act') ? (window.pageLoading?.(), location.assign(f.dataset.href)) : pick(i)));
 
   // ---- очередь «Следующие»: перетаскивание меняет порядок (номера пересчитываются сами), порядок сохраняется как у полки
   const q = document.querySelector('.q-row');

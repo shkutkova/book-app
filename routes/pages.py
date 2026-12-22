@@ -443,14 +443,16 @@ def book_page(request: Request, book_id: int, error: str | None = None, review: 
     b = queries.book_detail(user_id, book_id)
     if not b:
         raise HTTPException(404, "Книга не найдена")
-    # Тропы на выбор в отзыве: отмеченные у этой книги, свои (частые первыми), потом общий список
-    tropes = list(dict.fromkeys(b["tropes"] + queries.tropes(user_id) + library.TROPES))
+    # Тропы на выбор в отзыве: общий список группами, потом «Свои» — отмеченные у этой книги и прежние (частые первыми)
+    common = {t for g in library.TROPES.values() for t in g}
+    own = [t for t in dict.fromkeys(b["tropes"] + queries.tropes(user_id)) if t not in common]
+    tropes = {**library.TROPES, **({"Свои": own} if own else {})}
     return templates.TemplateResponse(request, "book.html", {
         "b": b, "genres": queries.genres(user_id), "series_names": queries.series_names(),
         "error": error, "today": date.today().isoformat(),
         "cols": queries.book_collections(user_id, book_id) if b.get("in_library") else [],
         "open_review": review == "1" and b.get("status") in ("finished", "dnf"),
-        "RV": {"moods": library.MOODS, "paces": library.PACES, "driven": library.DRIVEN,
+        "RV": {"moods": library.MOODS, "moods_hidden": library.MOODS_HIDDEN, "paces": library.PACES, "driven": library.DRIVEN,
                "liked": library.LIKED, "reread": library.REREAD, "tropes": tropes}})
 
 

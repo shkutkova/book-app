@@ -1006,7 +1006,7 @@ nav .links{position:relative;isolation:isolate}
 /* у каждого раздела своя пастель: плашка в меню и «пузырь» в нижней панели */
 :is(nav .links,.tabbar) a[href="/"]{--sec:var(--p-butter)}:is(nav .links,.tabbar) a[href="/books"]{--sec:var(--p-sky)}
 :is(nav .links,.tabbar) a[href="/series"]{--sec:var(--p-mint)}:is(nav .links,.tabbar) a[href="/fanfics"]{--sec:var(--p-pink)}
-:is(nav .links,.tabbar) a[href="/stats"]{--sec:var(--p-lilac)}
+:is(nav .links,.tabbar) a[href="/stats"]{--sec:var(--p-lilac)}:is(nav .links,.tabbar) a[href="/collections"]{--sec:var(--p-peach)}
 /* плашка меню — цветом пункта, подчёркивание открытого раздела — тоже его цветом */
 .nav-hl{background:color-mix(in srgb,var(--hl-c,#fff) 16%,transparent);
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hl-c,#fff) 40%,transparent),0 6px 20px -10px var(--hl-c,#000)}
@@ -1087,6 +1087,8 @@ nav .links a.on{text-decoration-color:var(--sec)}
 .review-dialog textarea,.review-dialog input[type=text]{width:100%;border-radius:14px;border:1px solid #26113f30;padding:.6rem .75rem;font:inherit;font-size:.95rem;
  background:#fff;color:var(--ink);resize:vertical}
 .review-dialog textarea:focus,.review-dialog input[type=text]:focus{outline:2px solid #9b7be0;outline-offset:1px}
+.review-dialog .muted{color:#7a6a92}
+.rv-sub{font-size:.8rem;font-weight:700;color:#7a6a92;margin:.7rem 0 .3rem}
 .rv-check{display:flex;gap:.5rem;align-items:center;font-size:.88rem;margin-top:.5rem;color:#5b4479}
 .rv-check input{accent-color:#7b55d6;width:17px;height:17px}
 .rv-stars{display:flex;gap:.2rem;flex-direction:row-reverse;justify-content:flex-end;margin:.3rem 0 .2rem}
@@ -1210,3 +1212,62 @@ nav .links a.on{text-decoration-color:var(--sec)}
 .col-colors input:focus-visible+span{outline:2px solid #7b55d6;outline-offset:4px}
 .col-del{color:#ffb3c4}
 @media (max-width:640px){.cols-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- загрузка страницы и сохранение (motion.js, pageLoading): полоска сверху и плашка с привидением ---------- */
+.pl{position:fixed;inset:0;z-index:70;pointer-events:none;animation:pl-in .2s .15s both}
+@keyframes pl-in{from{opacity:0}}
+.pl-bar{position:absolute;left:0;right:0;top:0;height:calc(4px + env(safe-area-inset-top));overflow:hidden;background:#ffffff26}
+.pl-bar::before{content:"";position:absolute;inset:0;width:45%;border-radius:9px;background:linear-gradient(90deg,transparent,var(--p-butter),var(--p-pink));animation:pl-run 1.1s linear infinite}
+@keyframes pl-run{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
+.pl p{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;margin:0;padding:.6rem 1.2rem .6rem .9rem;border-radius:999px;
+ background:var(--surface);border:1px solid #ffffff3a;color:var(--text);font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 16px 34px -12px #0b0020}
+.pl svg{width:26px;flex:none;animation:pl-hop .7s ease-in-out infinite alternate}
+@keyframes pl-hop{from{transform:translateY(2px)}to{transform:translateY(-6px)}}
+@media (max-width:720px){.pl p{bottom:calc(6.2rem + env(safe-area-inset-bottom))}}
+
+/* ---------- страница книги: кнопки блока названия на телефоне (старый вид) ---------- */
+.corner .lbl{display:none}
+@media (max-width:640px){html:not([data-v2]){
+ /* сверху вниз: названия, факты, серия, ряд кнопок. Одна ссылка (скачать или читать) — тянется, рядом кружки;
+    ссылок нет или две — «Следующая» и «В избранное» отдельным рядом с подписями */
+ .book-page .bp-title{display:flex;flex-wrap:wrap;gap:.9rem .6rem;padding:1.2rem}
+ .bp-title .meta{display:contents}
+ .bp-title :is(.names,.facts,.series-mini){flex:0 0 100%;min-width:0}
+ .bp-title .facts{order:1}.bp-title .facts:empty{display:none}
+ .bp-title .series-mini{order:2;padding:.5rem .9rem}.bp-title .series-mini .s-pos{margin-left:auto;white-space:nowrap}
+ .bp-title .get-links{order:3;flex:1 1 100%;flex-wrap:nowrap}
+ .bp-title .get-links a{flex:1;justify-content:center;min-height:44px;white-space:nowrap}
+ .bp-title .corner{order:4;flex:1 1 100%;align-self:auto;gap:.6rem}
+ .bp-title .corner:not(:has(form)){display:none}
+ .bp-title .corner form{flex:1}
+ .bp-title .corner button{width:100%;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:.45rem;font:800 .86rem var(--body)}
+ .bp-title .corner .lbl{display:inline}
+ .bp-title:has(.get-links a:only-child){
+  .get-links{flex:1 1 0}
+  .corner{flex:none}.corner form{flex:none}.corner button{width:44px}.corner .lbl{display:none}
+ }
+ /* «моё»: статус и подборка рядом поровну, даты и звёзды — во всю ширину */
+ .bp-mine{gap:.7rem;padding:0}
+ .bp-mine :is(.status-menu,.col-menu){flex:1 1 auto}
+ .bp-mine :is(.status-menu,.col-menu) summary{justify-content:center;min-height:46px;padding:.5rem .8rem;font-size:.92rem;white-space:nowrap}
+ .bp-mine .read-dates{flex:1 1 100%;justify-content:space-between}
+ .bp-mine .rate{flex:1 1 100%;margin:0;justify-content:center;gap:.7rem}
+}}
+/* шапка старого вида на телефоне: «Новый вид» и «Выйти» — второй строкой, иначе страница шире экрана */
+@media (max-width:720px){html:not([data-v2]) nav{grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;
+ .add-menu summary{white-space:nowrap}
+ .look-switch{grid-row:2;grid-column:1;font-size:.86rem}
+ form{grid-row:2;grid-column:2;justify-self:end;font-size:.86rem}}}
+
+/* компьютер (старый вид): факты и серия слева, «Ficbook» / «Скачать» — у правого края блока */
+@media (min-width:641px){html:not([data-v2]) .bp-title .meta{.series-mini{order:1}.get-links{order:2;margin-left:auto}}}
+
+/* отзыв на телефоне — на весь экран: одна прокрутка, без размытия под окном; поля 16px — iPhone не приближает страницу при вводе */
+.rv-stars label{position:relative}
+@media (max-width:640px){
+ .review-dialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
+ .review-dialog::backdrop{background:#fffaff;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .review-dialog form{height:100%;max-height:none;box-sizing:border-box;padding-top:calc(1.1rem + env(safe-area-inset-top))}
+ .review-dialog textarea,.review-dialog input[type=text]{font-size:16px}
+ .rv-nav{margin-top:auto;padding-bottom:calc(1.1rem + env(safe-area-inset-bottom))}
+}
