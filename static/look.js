@@ -3,10 +3,16 @@
 (() => {
   const d = document.documentElement;
 
-  // у каждого названия книги свой пастельный цвет — для контура (look.css)
-  const PAST = ['#ffe08f', '#a6ecd0', '#b5dbff', '#dacbff', '#ffcdb5', '#ffc6e2'];
-  document.querySelectorAll('.st-b h3, .title-block h1, .qc>b, .book-card .ttl, .s-card.soft>b, .book-link')
-    .forEach((el, i) => el.style.setProperty('--tc', PAST[i % PAST.length]));
+  // у каждого названия свой пастельный цвет — по обложке, у книги он везде один (tint.js); для контура (look.css)
+  const {tint, bid} = window.bookTint, all = s => document.querySelectorAll(s);
+  const h1 = document.querySelector('.title-block h1');
+  if (h1) tint(h1, +location.pathname.split('/')[2] || 0, document.querySelector('.bp-cover img, .series-books .mini img'));
+  const fc = all('.fc');  // веер: названия идут в том же порядке, что обложки
+  all('.st-b h3').forEach((t, i) => fc[i] && tint(t, +fc[i].dataset.id || 0, fc[i].querySelector('img')));
+  all('.qc').forEach(q => tint(q.querySelector(':scope>b'), +q.dataset.id || 0, q.querySelector('img'), true));
+  all('.book-card').forEach(c => { const t = c.querySelector('.ttl'); if (t) tint(t, bid(c.closest('a') || c.querySelector('a[href^="/book/"]')), c.querySelector('.cover img'), true); });
+  all('.s-card.soft').forEach(c => { const t = c.querySelector(':scope>b'); if (t) tint(t, bid(c), c.querySelector('img'), true); });
+  all('.book-link').forEach(a => tint(a, bid(a), a.closest('tr')?.querySelector('img'), true));
 
   // ---- прокрутка: --sc от 0 (верх) до 1 (низ) — по ней фон сдвигается и меняет оттенок
   const onScroll = () => d.style.setProperty('--sc', (scrollY / Math.max(1, d.scrollHeight - innerHeight)).toFixed(3));

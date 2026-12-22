@@ -1261,7 +1261,7 @@ nav .links a.on{text-decoration-color:var(--sec)}
 /* шапка старого вида на телефоне: «Новый вид» и «Выйти» — второй строкой, иначе страница шире экрана */
 @media (max-width:720px){html:not([data-v2]) nav{grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;
  .add-menu summary{white-space:nowrap}
- .nav-look{grid-row:2;grid-column:1}.look-switch{font-size:.86rem}
+ .nav-look{grid-row:2;grid-column:1}
  form{grid-row:2;grid-column:2;justify-self:end;font-size:.86rem}}}
 
 /* компьютер (старый вид): факты и серия слева, «Ficbook» / «Скачать» — у правого края блока */

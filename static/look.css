@@ -68,9 +68,10 @@ html[data-look=new]{
  .fc .img{display:grid;place-items:center;padding:.6em;text-align:center;color:var(--ink);font:700 .78rem/1.2 var(--display);overflow-wrap:anywhere}
  .fc:not(.act):hover{filter:none;translate:0 -8px}
  .fc.act{--d:0;--s:0;width:clamp(140px,19vw,220px);margin-inline:0;filter:none;box-shadow:0 40px 80px -24px #000,0 0 80px -10px var(--kp)}
+ .st-text{min-width:0;container-type:inline-size}  /* длинное слово в названии не сдвигает обложки за край */
  .st-b{display:none}
  .st-b.act{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.55rem;animation:look-rise .6s var(--e)}
- .st-b h3{font:700 clamp(1.4rem,1rem + 2vw,2.5rem)/1.1 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+ .st-b h3{font:700 clamp(1.1rem,min(1rem + 2vw,8cqw),2.5rem)/1.1 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
  .st-b .by{color:var(--mut);margin:0}
  .st-b .tagl{font-size:.8rem;font-weight:700;padding:.25em .8em;border-radius:99px;background:#ffffff24}
  .st-acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
@@ -161,6 +162,11 @@ html[data-look=new]{
  /* выбор цвета фона в шапке: кружок нынешнего цвета, в окошке — все расцветки и «Случайный» */
  .nav-look{display:flex;align-items:center;gap:.9rem}
  .sky-menu{position:relative}
+ /* «ver. 2» — другой вид сайта, рядом с кружком цвета */
+ .look-switch{position:relative;display:grid;place-items:center;height:26px;padding:0 .7rem;border-radius:99px;color:var(--text);font-weight:800;font-size:.8rem;line-height:1;white-space:nowrap;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffffff80;transition:scale .25s var(--e),background .2s}
+ .look-switch::after{content:"";position:absolute;inset:-7px}
+ .look-switch:hover{scale:1.05;background:#ffffff26}
+ .look-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
  .sky-menu summary,.sky-row button{width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--sw);box-shadow:inset 0 0 0 1.5px #ffffff80,0 4px 12px -4px #0009;transition:scale .25s var(--e)}
  .sky-menu summary{list-style:none;width:26px;height:26px;position:relative}.sky-menu summary::-webkit-details-marker{display:none}
  .sky-menu summary::after{content:"";position:absolute;inset:-9px}  /* палец попадает легче */
@@ -171,7 +177,7 @@ html[data-look=new]{
  .sky-row button{width:36px;height:36px;display:grid;place-items:center;color:#26113f}
  .sky-row [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--sky-deep,#320a68),0 0 0 5px var(--butter)}
  .sky-row :focus-visible,.sky-menu summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
- @media(max-width:720px){.sky-menu .menu{right:auto;left:-5.4rem}}
+ @media(max-width:720px){.sky-menu .menu{right:auto;left:-4.6rem}}
  .tabbar{background:color-mix(in srgb,var(--sky-deep,#320a68) 90%,transparent)}
  .look-bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  nav,html.scrolled nav{background:linear-gradient(#1b083873,#1b083800);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-bottom:1.6rem}
@@ -195,7 +201,7 @@ html[data-look=new]{
 html[data-look=new]{
  :is(.st-b h3,.title-block h1,.qc>b,.book-card .ttl,.s-card.soft>b,.book-link){color:transparent;-webkit-text-fill-color:transparent;
   -webkit-text-stroke:1.2px var(--tc,#fff);filter:drop-shadow(0 0 6px color-mix(in oklab,var(--tc,#fff) 60%,transparent))}
- :is(.st-b h3,.title-block h1){line-height:1.12}
+ :is(.st-b h3,.title-block h1){line-height:1.12;overflow-wrap:anywhere}
  :is(.qc>b,.book-card .ttl,.s-card.soft>b,.book-link){-webkit-text-fill-color:color-mix(in oklab,var(--tc,#fff) 55%,transparent);
   -webkit-text-stroke:.5px var(--tc,#fff);filter:drop-shadow(0 1px 3px #1b083899)}
  .book-card .ttl:hover,.book-link:hover{-webkit-text-fill-color:var(--tc,#fff)}
@@ -294,7 +300,7 @@ html[data-look=new] #time-chart{
  .s-foot>a{padding-block:.42rem;border-radius:12px;color:color-mix(in srgb,var(--text) 84%,transparent)}.s-foot>a:hover{color:var(--text)}.s-foot>a.on{background:#ffffff24;color:var(--text)}
  .s-foot>a .ic{flex:none;opacity:.8}
  .s-look{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.5rem;padding:.8rem .8rem 0;border-top:1px solid #ffffff26}
- .s-look .nav-look{flex:1;justify-content:space-between;flex-direction:row-reverse}
+ .s-look .nav-look{flex-direction:row-reverse}
  .s-look form{margin:0}
  .smenu .sky-menu .menu{right:auto;left:0;top:auto;bottom:calc(100% + .8rem)}
  @media (max-height:760px){.smenu{gap:.6rem;padding-block:.8rem}.s-nav>a{padding-block:.42rem}.s-sub a{padding-block:.22rem}}

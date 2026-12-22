@@ -67,7 +67,7 @@
     <a href="/add/book">{{ icon('want_to_read', 18) }}<span>Добавить книгу</span></a>
     <a href="/add/book?fanfic=1">{{ icon('fanfic', 18) }}<span>Добавить фанфик</span></a>
     <a href="/workshop" class="{{ 'on' if path.startswith('/workshop') }}">{{ icon('sparkle', 18) }}<span>Мастерская epub</span></a>
-    <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch">{{ icon('refresh', 18) }}<span>Старый вид</span></a>
+    <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch" title="Другой вид сайта" aria-label="Другой вид сайта: первый">ver. 1</a>
     {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">{{ icon('arrow-left', 18) }}<span>Выйти</span></button></form>{% endif %}
   </div>
   <img class="v2-cat" src="/static/img/v2/cat.webp" alt="">
@@ -81,16 +81,16 @@
       <a href="/add/book">{{ icon('want_to_read', 18) }}<span>Добавить книгу</span></a>
       <a href="/add/book?fanfic=1">{{ icon('fanfic', 18) }}<span>Добавить фанфик</span></a>
       <a href="/workshop" class="{{ 'on' if path.startswith('/workshop') }}">{{ icon('sparkle', 18) }}<span>Мастерская epub</span></a>
-      <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch">{{ icon('refresh', 18) }}<span>Старый вид</span></a>
+      <a href="/look?to=old&amp;next={{ here|urlencode }}" class="v2-switch" title="Другой вид сайта" aria-label="Другой вид сайта: первый">ver. 1</a>
       {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">{{ icon('arrow-left', 18) }}<span>Выйти</span></button></form>{% endif %}
     </div>
   </details>
 </header>
 {% else %}
-{# низ меню и край шапки: «Новый вид», цвет фона (кружочки рисует sky.js; без WebGL2 кнопки нет), «Выйти» #}
+{# низ меню и край шапки: «ver. 2» — другой вид сайта, цвет фона (кружочки рисует sky.js; без WebGL2 кнопки нет), «Выйти» #}
 {% macro look_tools() %}
   <div class="nav-look">
-    <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
+    <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Другой вид сайта" aria-label="Другой вид сайта: второй">ver. 2</a>
     <details class="sky-menu" hidden>
       <summary aria-label="Цвет фона" title="Цвет фона"></summary>
       <div class="menu"><p>Цвет фона</p><div class="sky-row" role="group" aria-label="Цвет фона"></div><p class="sky-name" aria-live="polite"></p></div>
@@ -260,6 +260,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 <script src="/static/fx.js?v={{ CSS_V }}"></script>
 <script src="/static/glow.js?v={{ CSS_V }}"></script>
 {% block scripts %}{% endblock %}
+<script src="/static/tint.js?v={{ CSS_V }}"></script>
 {% if V2 %}<script src="/static/v2.js?v={{ CSS_V }}"></script>
 {% else %}<script src="/static/look.js?v={{ CSS_V }}"></script>{% endif %}
 </body>

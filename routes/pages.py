@@ -94,7 +94,7 @@ templates.env.globals.update(LOGIN_ON=auth.password, STATUS=queries.STATUS_NAMES
                              # ?v=<хеш> у стилей и скриптов: после выкладки браузер берёт новые файлы, а не из кэша
                              CSS_V=hashlib.md5(b"".join((Path(__file__).parent.parent / "static" / f).read_bytes()
                                                         for f in ("style.css", "filters.js", "desc.js", "views.js",
-                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js", "sky.js",
+                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js", "sky.js", "tint.js",
                                                                   "v2.css", "v2.js", "stats.js"))).hexdigest()[:8])
 
 

@@ -279,7 +279,7 @@
             <div><label for="title_ru">Название на русском</label><input id="title_ru" name="title_ru" value="{{ b.title_ru or '' }}" style="width:100%"></div>
             <div><label for="genre">Мой жанр</label>
               {# пусто — жанр сайт определяет сам по меткам (services/genres.py) #}
-              <select id="genre" name="my_genre"><option value="">{{ 'Сам: ' ~ auto_genre if auto_genre else 'Не определился' }}</option>
+              <select id="genre" name="my_genre"><option value="">{{ auto_genre ~ ' — по меткам' if auto_genre else 'Не выбран' }}</option>
                 {% for g in genres %}<option {{ 'selected' if my_genre == g }}>{{ g }}</option>{% endfor %}</select></div>
             <div><label for="kind">Это</label>
               <select id="kind" name="kind">{% for k, v in [('book', 'Книга'), ('fanfic', 'Фанфик')] %}<option value="{{ k }}" {{ 'selected' if b.kind == k }}>{{ v }}</option>{% endfor %}</select></div>

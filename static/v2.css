@@ -49,7 +49,9 @@ html[data-v2] a:hover{text-decoration:none}
 .v2-sub a{padding:6px 10px;font-size:.88rem;font-weight:500;border-radius:10px}
 .v2-foot{margin-top:auto;display:grid;gap:2px}
 .v2-foot a,.v2-foot button{padding:7px 12px;font-size:.86rem;width:100%;background:none;border:0;cursor:pointer;text-align:left}
-.v2-switch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* «ver. 1» — другой вид сайта */
+.v2-foot a.v2-switch{position:relative;justify-content:center;width:max-content;height:28px;padding:0 12px;margin:6px 0 4px 8px;border-radius:99px;font-weight:700;font-size:.82rem;line-height:1;color:var(--text);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.v2-switch::after{content:"";position:absolute;inset:-8px}
 .v2-cat{display:block;width:calc(100% + 32px);max-width:none;margin:6px -16px 0;
  -webkit-mask:linear-gradient(transparent,#000 38%),linear-gradient(90deg,#000 70%,transparent);-webkit-mask-composite:source-in;
  mask:linear-gradient(transparent,#000 38%) intersect,linear-gradient(90deg,#000 70%,transparent)}
@@ -329,7 +331,8 @@ html[data-v2] .book-card .ttl{font-family:'Nunito',system-ui,sans-serif;font-wei
 html[data-v2] .s-card>b{font-family:'Unbounded',system-ui,sans-serif;font-weight:700}
 html[data-v2] .book-card .ttl:hover{-webkit-text-fill-color:var(--tc,#fff)}
 /* главная: «Читаю сейчас» — крупно пустым контуром, как на странице книги; серии и «Следующие» — как карточки */
-html[data-v2] .ni h3{font:700 clamp(1.3rem,1rem + 1vw,1.75rem)/1.15 'Unbounded',system-ui,sans-serif;letter-spacing:-.02em;
+html[data-v2] .infos{min-width:0}
+html[data-v2] .ni h3{overflow-wrap:anywhere;font:700 clamp(1.3rem,1rem + 1vw,1.75rem)/1.15 'Unbounded',system-ui,sans-serif;letter-spacing:-.02em;
  filter:drop-shadow(0 0 6px color-mix(in oklab,var(--tc,#ffe08f) 60%,transparent))}
 html[data-v2] .ni h3 a{color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.1px var(--tc,#ffe08f);text-shadow:none}
 html[data-v2] :is(.sring b,.nextq li b){color:transparent;-webkit-text-fill-color:color-mix(in oklab,var(--tc,#fff) 55%,transparent);

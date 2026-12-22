@@ -37,7 +37,8 @@ queries.achievements_data = lambda u: {
     "fives": 54, "finished": 136, "series_done": 22, "reviews": 3}
 COV = "https://assets.hardcover.app/edition/31173970/920e9d065f6a8cd28ac63e6b326607da89bea878.jpeg"
 def B(i, st, kind="book", cov=None, **k):
-    d = {"id": i, "kind": kind, "title": f"The Serpent and the Wings of Night {i}" if i % 3 else f"Книга {i}", "title_ru": None,
+    d = {"id": i, "kind": kind, "title": f"The Serpent and the Wings of Night {i}" if i % 3 else f"Книга {i}",
+         "title_ru": "ОКРОВАВЛЕННЫЙ,РАСПУТНЫЙ И ЖАЛКИЙ" if i == 1 else None,  # длинное, без пробела после запятой — проверка переноса
          "cover_url": cov, "pages": 300 + i, "status": st, "rating": [None, 4, 4.5, 5][i % 4], "is_favorite": False,
          "authors": ["Rina Kent", "Carissa Broadbent", "SenLinYu"][i % 3], "series": None, "finished_at": date(2026, 10, i % 27 + 1) if st == "finished" else None,
          "work_status": None, "annot": "Для людей и вампиров правила выживания одинаковы: никогда не доверяй, никогда не уступай и всегда — всегда — оберегай своё сердце.\nПриёмная дочь короля вампиров Орайя всю жизнь провела в золотой клетке." if i % 5 else None,
