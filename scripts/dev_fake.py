@@ -97,7 +97,9 @@ def _home4(u):
                   "reading": [k(B(1, "reading", cov=COV)), k(B(2, "reading", kind="fanfic"))],
                   "want": [k(B(300 + i, "want_to_read", is_next=True, cov=COV if i != 1 else None)) for i in range(5)]}
     # новый вид: начало чтения («N-й день»), дни на прочитанные книги («обычный темп»), средняя оценка
-    for b, d in zip(h["reading"], (5, 12, None)):
+    # чуть дольше обычного, намного дольше, без даты, в срок
+    h["reading"].append(B(4, "reading", pages=600))
+    for b, d in zip(h["reading"], (4, 12, None, 2)):
         b["started_at"] = date.today() - timedelta(days=d - 1) if d else None
     h["tempo"] = [{"pages": p, "days": d} for p, d in [(320, 3), (350, 4), (300, 3), (420, 5), (380, 4), (600, 9), (250, 2), (500, 6)]]
     h["board"]["avg_rating"] = 4.3

@@ -52,7 +52,7 @@ def home(user_id: str) -> dict:
                   from series_books_ordered o join series s on s.id = o.series_id
                  where o.user_id = %(u)s and o.book_id = b.id
                  order by s.name limit 1) as series,
-               -- начало текущего прочтения: «N-й день» в новом виде главной
+               -- начало текущего прочтения: «N-й день» на главной
                (select max(r.started_at) from reads r
                  where r.user_id = %(u)s and r.book_id = b.id and r.finished_at is null) as started_at
         from library l join books b on b.id = l.book_id

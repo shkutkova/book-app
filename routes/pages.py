@@ -251,16 +251,16 @@ def achievements(d: dict) -> dict:
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
     data = queries.home(current_user_id())
+    today, tempo = date.today(), data.get("tempo") or []
+    for b in data["reading"]:  # счётчик «N-й день» — в обоих видах
+        b["day"] = (today - b["started_at"]).days + 1 if b.get("started_at") else None
+        b["usual"] = usual_days(b.get("pages"), tempo)
     if is_v2(request):
-        today, tempo = date.today(), data.get("tempo") or []
-        for b in data["reading"]:
-            b["day"] = (today - b["started_at"]).days + 1 if b.get("started_at") else None
-            b["usual"] = usual_days(b.get("pages"), tempo)
         days = sorted(r["days"] for r in tempo if r["days"])
         data["board"]["days_per_book"] = days[len(days) // 2] if days else None
         data["ach"] = achievements(queries.achievements_data(current_user_id()))
         return templates.TemplateResponse(request, "home_v2.html", {**data, "year": today.year})
-    return templates.TemplateResponse(request, "home.html", {**data, "year": date.today().year})
+    return templates.TemplateResponse(request, "home.html", {**data, "year": today.year})
 
 
 @router.post("/shelf/order")

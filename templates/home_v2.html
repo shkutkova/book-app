@@ -36,7 +36,7 @@
               {% if b.day %}
               <span class="pc">{{ b.day }}-й день</span>
               {% if b.usual %}<div class="tempo"><span style="width:{{ [100, (b.day / b.usual * 100)|round|int]|min }}%"></span><i></i></div>{% endif %}
-              <p class="pg">{% if b.pages %}{{ b.pages }} стр.{% endif %}{% if b.usual %} — обычно такую читаешь за {{ b.usual }} {{ plural(b.usual, 'день', 'дня', 'дней') }}.{% if b.day > b.usual %} Не торопись 🙂{% endif %}{% endif %}</p>
+              <p class="pg">{% if b.pages %}{{ b.pages }} стр.{% endif %}{% if b.usual %} — обычно такую читаешь за {{ b.usual }} {{ plural(b.usual, 'день', 'дня', 'дней') }}.{% endif %}</p>
               {% else %}
               <p class="pg">{% if b.pages %}{{ b.pages }} стр. · {% endif %}дата начала не указана — поставь её на странице книги, и тут появится «N-й день»</p>
               {% endif %}
