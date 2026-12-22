@@ -40,7 +40,7 @@
 {# фон-картинка страницы: главная — девушка у окна, библиотека и книга — замок академии, статистика — обсерватория; движение — v2.js #}
 <div class="v2-bg" aria-hidden="true"><div class="kb"><img id="v2img" src="/static/img/v2/{{ {'home': 'bg_home', 'stats': 'bg_stats'}.get(PG, 'bg_academy') }}.webp?v=2" alt=""></div><canvas id="v2sky"></canvas></div>
 {% else %}
-<div class="look-bg" aria-hidden="true"></div>
+<div class="look-bg" aria-hidden="true"></div><script src="/static/sky.js?v={{ CSS_V }}"></script>
 {% endif %}
 {% block nav %}
 {% from "_icons.html" import icon %}
@@ -106,7 +106,14 @@
       <a href="/workshop">Мастерская epub<span>поправить файл: главы, обложка, страницы</span></a>
     </div>
   </details>
-  <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
+  <div class="nav-look">
+    <a class="look-switch" href="/look?to=v2&amp;next={{ here|urlencode }}" title="Посмотреть новый вид сайта; вернуться можно в его меню">Новый вид</a>
+    {# цвет фона: кружочки рисует sky.js; без WebGL2 кнопки нет #}
+    <details class="sky-menu" id="sky-menu" hidden>
+      <summary aria-label="Цвет фона" title="Цвет фона"></summary>
+      <div class="menu"><p>Цвет фона</p><div class="sky-row" role="group" aria-label="Цвет фона"></div><p class="sky-name" aria-live="polite"></p></div>
+    </details>
+  </div>
   {% if LOGIN_ON() %}<form method="post" action="/logout"><button class="link">Выйти</button></form>{% endif %}
 </nav>
 {% endif %}

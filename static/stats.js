@@ -1,7 +1,7 @@
 // Статистика: графики из прочтений (старый и новый вид — stats.html, stats_v2.html). Данные — READS и THIS_YEAR со страницы.
 // Блока нет на странице (в новом виде их меньше) — он просто пропускается.
 // Каждый элемент — одно прочтение: d — дата окончания (null — «прочитано» без даты),
-// id/t/c — книга, p — страницы, r — оценка, g — мой жанр, a — авторы
+// id/t/c — книга, p — страницы, r — оценка, g — жанр, a — авторы
 const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
 const MONTHS_NAME = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONTHS_FULL = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
@@ -31,14 +31,16 @@ const dec = (n, d) => n.toLocaleString('ru-RU', {minimumFractionDigits: d, maxim
 const yearOf = r => r.d ? +r.d.slice(0, 4) : null;
 
 // Цвет жанра закреплён за жанром (по месту за всё время), а не за местом в выбранном периоде:
-// при смене года цвета не перескакивают. Всё, что не влезло, — «Остальное» серым.
-const GENRE_COLOR = (() => {
+// при смене года цвета не перескакивают. Всё, что не влезло, — серым («Всё» — одной долей «Остальное»,
+// отдельно книги или фанфики — каждый жанр своей строкой).
+const genreColors = reads => {
   const count = {};
-  for (const b of unique(READS)) if (b.g) count[b.g] = (count[b.g] || 0) + 1;
+  for (const b of unique(reads)) if (b.g) count[b.g] = (count[b.g] || 0) + 1;
   const names = Object.keys(count).sort((x, y) => count[y] - count[x] || x.localeCompare(y));
   const colored = names.length <= SLOTS.length ? names : names.slice(0, SLOTS.length - 1);
   return Object.fromEntries(colored.map((g, i) => [g, `var(${SLOTS[i]})`]));
-})();
+};
+const GENRE_COLORS = {all: genreColors(READS), book: genreColors(READS.filter(r => r.k !== 'fanfic')), fanfic: genreColors(READS.filter(r => r.k === 'fanfic'))};
 
 // Одна книга — один раз (для жанров, оценок, объёма): берётся последнее прочтение
 function unique(list) {
@@ -204,13 +206,25 @@ function drawTable() {
 
 // ---------- жанры: кольцо
 const pickGenre = picker($('genre-picked'));
+let genreKind = 'all';
+if ($('genre-chart')) {  // книги и фанфики — жанры у них разные
+  const seg = el('div', 'seg small genre-kind'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Чьи жанры');
+  for (const [k, t] of [['all', 'Всё'], ['book', 'Книги'], ['fanfic', 'Фанфики']]) {
+    const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', k === genreKind);
+    b.onclick = () => { genreKind = k; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawGenres(inPeriod()); };
+    seg.append(b);
+  }
+  $('genre-chart').before(seg);
+}
 function drawGenres(list) {
-  const u = unique(list), box = $('genre-chart');
+  const GENRE_COLOR = GENRE_COLORS[genreKind];
+  const word = n => genreKind === 'fanfic' ? plural(n, 'фанфик', 'фанфика', 'фанфиков') : plural(n, 'книга', 'книги', 'книг');
+  const u = unique(list).filter(r => genreKind === 'all' || (r.k === 'fanfic') === (genreKind === 'fanfic')), box = $('genre-chart');
   $('genre-picked').replaceChildren();
   if (!u.length) { $('genre-lead').textContent = ''; return empty(box); }
   const groups = {};
   for (const b of u) {
-    const key = b.g && GENRE_COLOR[b.g] ? b.g : (b.g ? 'Остальное' : 'Без жанра');
+    const key = !b.g ? 'Без жанра' : GENRE_COLOR[b.g] || genreKind !== 'all' ? b.g : 'Остальное';
     (groups[key] ??= []).push(b);
   }
   const rows = Object.entries(groups).map(([name, list]) => ({
@@ -222,7 +236,7 @@ function drawGenres(list) {
   // Кольцо из дуг: длина дуги = доля, между дугами зазор 2px
   const R = 70, C = 2 * Math.PI * R, GAP = rows.length > 1 ? 3 : 0, NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 180 180'); svg.setAttribute('class', 'donut');
-  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', rows.map(r => `${r.name}: ${books(r.list.length)}`).join(', '));
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', rows.map(r => `${r.name}: ${r.list.length} ${word(r.list.length)}`).join(', '));
   let offset = 0;
   const legend = el('ul', 'legend'), arcs = [], items = [];
   for (const r of rows) {
@@ -238,18 +252,18 @@ function drawGenres(list) {
     const li = el('li'); const btn = el('button', 'mark'); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
     const sw = el('i', 'swatch'); sw.style.background = r.color;
     btn.append(sw, el('span', 'name', r.name), el('span', 'num', `${pct}% · ${r.list.length}`));
-    btn.onclick = () => pickGenre(r.name, `${r.name}: ${books(r.list.length)}`, r.list, btn);
+    btn.onclick = () => pickGenre(r.name, `${r.name}: ${r.list.length} ${word(r.list.length)}`, r.list, btn);
     li.append(btn); legend.append(li); items.push(li);
   }
   const center = el('div', 'donut-center');
-  const cNum = el('b', '', num(u.length)), cText = el('span', '', plural(u.length, 'книга', 'книги', 'книг'));
+  const cNum = el('b', '', num(u.length)), cText = el('span', '', word(u.length));
   center.append(cNum, cText);
   // Наведение на дугу или строку легенды: этот жанр ярче, остальные гаснут, в центре — название и доля
   const hot = i => {
     box.classList.toggle('hovering', i != null);
     arcs.forEach((a, j) => a.classList.toggle('hot', j === i));
     items.forEach((l, j) => l.classList.toggle('hot', j === i));
-    if (i == null) { cNum.textContent = num(u.length); cText.textContent = plural(u.length, 'книга', 'книги', 'книг'); return; }
+    if (i == null) { cNum.textContent = num(u.length); cText.textContent = word(u.length); return; }
     cNum.textContent = Math.round(rows[i].list.length / u.length * 100) + '%'; cText.textContent = rows[i].name;
   };
   const ends = []; { let acc = 0; for (const r of rows) ends.push(acc += r.list.length / u.length); }

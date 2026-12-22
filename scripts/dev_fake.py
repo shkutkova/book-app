@@ -10,6 +10,8 @@ from services import queries
 random.seed(3)
 G = ["Dark Romance", "Fantasy", "Romance", "Fan Fiction", "Dark Fantasy", "Mafia Romance", "Urban Fantasy", None]
 A = ["Rina Kent", "Ilona Andrews", "Leigh Rivers", "Evie Marceau", "Kate Stewart", "J. Bree", "Sarah J. Maas"]
+FT = [["Драма", "Ангст"], ["Драма", "Романтика"], ["Детектив", "Драма"], ["Юмор", "Романтика"], ["Тёмное фэнтези"], ["PWP"],
+      ["Приключения"], ["Флафф"], ["Романтика"], ["Ангст"], ["Элементы юмора"], []]
 rows = []
 for i in range(136):
     d = date(2026, 3, 1) + timedelta(days=random.randint(0, 235))
@@ -25,6 +27,9 @@ rows.sort(key=lambda r: (r["finished_at"] is not None, r["finished_at"] or date.
 for r in rows:  # новый вид: начало прочтения и книга/фанфик — для «дней на книгу», календаря и достижений
     r["started_at"] = r["finished_at"] - timedelta(days=random.randint(1, 9)) if r["finished_at"] else None
     r["kind"] = "fanfic" if r["genre"] == "Fan Fiction" else "book"
+    # метки для жанра (services/genres.py): у фанфиков — ficbook, у книг без своего жанра — Hardcover
+    r["hardcover_tags"] = {"genres": random.choice([["Fiction", "Fantasy"], ["dark-romance"], ["Audiobook"]])}
+    r["ficbook_meta"] = {"tags": random.choice(FT)} if r["kind"] == "fanfic" else None
 queries.stats = lambda u: rows
 queries.achievements_data = lambda u: {
     "reads": [{"started_at": r["started_at"], "finished_at": r["finished_at"], "pages": r["pages"], "kind": r["kind"]} for r in rows]
@@ -63,7 +68,6 @@ def _home2(u):
                       for i, st in enumerate(s.pop("statuses"))]
     return h
 queries.home = _home2
-queries.genres = lambda u: [{"id": 1, "name": "Fantasy", "color": None}, {"id": 2, "name": "Dark Romance", "color": None}]
 def _book(u, bid):
     b = B(bid, "finished" if bid % 2 else "reading", cov=COV if bid != 27 else None,
           kind="fanfic" if bid == 27 else "book")
@@ -75,7 +79,7 @@ def _book(u, bid):
               "fandoms": ["Гарри Поттер"] if bid == 27 else None,
               "work_status": "finished" if bid == 27 else None, "words": 120000 if bid == 27 else None, "parts": 30 if bid == 27 else None,
               "ficbook_meta": {"direction": "Гет", "rating": "NC-17", "tags": ["Слоуберн", "Hurt/Comfort"]} if bid == 27 else None,
-              "in_library": True, "my_genre_id": 1, "notes": "", "my_description": "Спустя десять лет после окончания войны в волшебном мире назревает скандал. В Британии орудует сеть контрабандистов, торгующая артефактами и порталами.\n\nГлавной неожиданностью становится приказ «сверху»: включить в группу Драко Малфоя.\n\nНикто не знает, где он пропадал десять лет. Его досье запечатано, доступ запрещён даже Поттеру. Малфой возвращается изменившимся — спокойным, уверенным профессионалом.\n\nИ чем глубже они продвигаются в деле, тем очевиднее: самые охраняемые тайны Министерства меркнут перед напряжением между бывшими врагами.\n\n**Почему это стоит прочитать?**\n- **Медленное развитие (Slow-burn):** Сюжет не бросает героев в объятия друг друга с первой главы. Отношения развиваются последовательно — от старой ненависти через вынужденное партнёрство к глубокой зависимости.\n- **Детективная интрига:** Расследование держит до последней главы, улики раскладываются честно, и разгадку можно найти самой.\n- **Повзрослевшие герои:** Взгляд на персонажей спустя десять лет после войны: у каждого своя внутренняя драма и своя цена победы." if bid == 27 else None, "is_favorite": bid == 6,
+              "in_library": True, "my_genre": None if bid in (9, 27) else "Fantasy", "notes": "Начала по совету подруги.\n**Запомнить:** во второй части меняется рассказчик.\n- вернуться к главе 12\n- найти карту мира" if bid != 8 else "", "my_description": "Спустя десять лет после окончания войны в волшебном мире назревает скандал. В Британии орудует сеть контрабандистов, торгующая артефактами и порталами.\n\nГлавной неожиданностью становится приказ «сверху»: включить в группу Драко Малфоя.\n\nНикто не знает, где он пропадал десять лет. Его досье запечатано, доступ запрещён даже Поттеру. Малфой возвращается изменившимся — спокойным, уверенным профессионалом.\n\nИ чем глубже они продвигаются в деле, тем очевиднее: самые охраняемые тайны Министерства меркнут перед напряжением между бывшими врагами.\n\n**Почему это стоит прочитать?**\n- **Медленное развитие (Slow-burn):** Сюжет не бросает героев в объятия друг друга с первой главы. Отношения развиваются последовательно — от старой ненависти через вынужденное партнёрство к глубокой зависимости.\n- **Детективная интрига:** Расследование держит до последней главы, улики раскладываются честно, и разгадку можно найти самой.\n- **Повзрослевшие герои:** Взгляд на персонажей спустя десять лет после войны: у каждого своя внутренняя драма и своя цена победы." if bid == 27 else None, "is_favorite": bid == 6,
               "series": [] if bid == 27 else [{"id": 3, "name": "Crowns of Nyaxia", "name_ru": None, "sort_position": 1, "books_count": 3}],
               "reads": [{"id": 1, "started_at": date(2026, 10, 1), "finished_at": date(2026, 10, 9) if bid % 2 else None}]})
     return b
@@ -166,7 +170,7 @@ EDITS = {}
 _bk3 = queries.book_detail
 queries.book_detail = lambda u, bid: dict(_bk3(u, bid), **EDITS.get(bid, {}))
 _lib.save_book = lambda u, b, f: EDITS.setdefault(b, {}).update(
-    {k: (f.get(k) or "").strip() or None for k in ("kind", "title_ru") if k in f},
+    {k: (f.get(k) or "").strip() or None for k in ("kind", "title_ru", "my_genre", "notes") if k in f},
     **({"description_ru": (f["annotation"] or "").strip() or None} if "annotation" in f else {}),
     # статус, оценка, «избранное» — чтобы на локальном сайте было видно, что нажатие сработало
     **({"status": f["status"]} if f.get("status") else {}),

@@ -156,6 +156,24 @@ html[data-look=new]{
   background-image:radial-gradient(70vmax 56vmax at 18% calc(-4% - var(--sc)*70%),var(--amb),transparent 72%),
    radial-gradient(60vmax 54vmax at 100% calc(78% - var(--sc)*80%),color-mix(in oklab,var(--amb2) 80%,transparent),transparent 70%),
    radial-gradient(70vmax 56vmax at 8% calc(170% - var(--sc)*90%),color-mix(in oklab,var(--amb3) 85%,transparent),transparent 72%)}
+ /* поверх — «Туманность» (sky.js); без WebGL остаются пятна выше */
+ .look-bg.sky{background-image:none}
+ /* выбор цвета фона в шапке: кружок нынешнего цвета, в окошке — все расцветки и «Случайный» */
+ .nav-look{display:flex;align-items:center;gap:.9rem}
+ .sky-menu{position:relative}
+ .sky-menu summary,.sky-row button{width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--sw);box-shadow:inset 0 0 0 1.5px #ffffff80,0 4px 12px -4px #0009;transition:scale .25s var(--e)}
+ .sky-menu summary{list-style:none;width:26px;height:26px;position:relative}.sky-menu summary::-webkit-details-marker{display:none}
+ .sky-menu summary::after{content:"";position:absolute;inset:-9px}  /* палец попадает легче */
+ .sky-menu summary:hover,.sky-row button:hover{scale:1.12}
+ .sky-menu .menu{position:absolute;right:0;top:calc(100% + .8rem);z-index:20;padding:.9rem 1rem;border-radius:20px;background:color-mix(in srgb,var(--sky-deep,#320a68) 96%,#fff);box-shadow:0 24px 50px -18px #000c,inset 0 0 0 1px #ffffff2e}
+ .sky-menu .menu p{margin:0;font-weight:800;font-size:.86rem;color:var(--text)}
+ .sky-row{display:grid;grid-template-columns:repeat(4,36px);gap:.75rem;margin:.75rem 0}
+ .sky-row button{width:36px;height:36px;display:grid;place-items:center;color:#26113f}
+ .sky-row [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--sky-deep,#320a68),0 0 0 5px var(--butter)}
+ .sky-row :focus-visible,.sky-menu summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+ @media(max-width:720px){.sky-menu .menu{right:auto;left:-5.4rem}}
+ .tabbar{background:color-mix(in srgb,var(--sky-deep,#320a68) 90%,transparent)}
+ .look-bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  nav,html.scrolled nav{background:linear-gradient(#1b083873,#1b083800);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-bottom:1.6rem}
  html.scrolled nav{background:linear-gradient(#1b0838d0,#1b083880 60%,#1b083800)}
  nav .links a{color:var(--text);text-shadow:0 1px 10px #1b0838b0}

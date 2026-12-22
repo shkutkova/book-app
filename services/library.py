@@ -7,6 +7,7 @@ from datetime import date
 import httpx
 
 from db import fetch_one, transaction
+from services import genres
 from services.hardcover_api import is_main
 
 STATUSES = {"want_to_read", "reading", "finished", "paused", "dnf", "skipped"}
@@ -190,13 +191,20 @@ def save_book(user_id: str, book_id: int, form: dict) -> bool:
     finished = parse_date(form.get("finished_at"))
     check_dates(started, finished)
     genre_id = int(form["my_genre_id"]) if form.get("my_genre_id") else None
+    # «Мой жанр» из настроек приходит названием; пусто — жанр определяется по меткам (services/genres.py)
+    genre = (form.get("my_genre") or "").strip()
     slug = hardcover_slug(form.get("hardcover_link"))
     cover = cover_link(form.get("cover_url"))
 
     with transaction() as conn:
-        if genre_id and not conn.execute("select 1 from my_genres where id = %s and user_id = %s",
-                                         (genre_id, user_id)).fetchone():
-            raise ValidationError("Неизвестный жанр")
+        if "my_genre" in form:
+            known = conn.execute("select id from my_genres where user_id = %s and name = %s", (user_id, genre)).fetchone()
+            if genre and not known:  # жанра из списка ещё нет среди своих — заводим
+                if not any(genre in rules for rules in genres.RULES.values()):
+                    raise ValidationError("Неизвестный жанр")
+                known = conn.execute("insert into my_genres (user_id, name) values (%s, %s) returning id",
+                                     (user_id, genre)).fetchone()
+            genre_id = known["id"] if known else None
         old = conn.execute("select status from library where user_id = %s and book_id = %s",
                            (user_id, book_id)).fetchone()
         old_status = old["status"] if old else None

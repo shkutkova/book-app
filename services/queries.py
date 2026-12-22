@@ -136,7 +136,7 @@ def stats(user_id: str) -> list[dict]:
     она попадает только в статистику «за всё время»."""
     return fetch_all("""
         select r.finished_at, r.started_at, b.kind, b.id, coalesce(b.title_ru, b.title) as title, b.cover_url,
-               coalesce(b.pages, 0) as pages, l.rating, g.name as genre,
+               coalesce(b.pages, 0) as pages, l.rating, g.name as genre, b.hardcover_tags, b.ficbook_meta,
                (select string_agg(a.name, ', ' order by a.name)
                   from book_authors ba join authors a on a.id = ba.author_id
                  where ba.book_id = b.id and ba.role = 'author') as authors
@@ -272,7 +272,8 @@ def book_detail(user_id: str, book_id: int) -> dict | None:
         select {BOOK_FIELDS}, b.description, b.description_ru, b.release_date,
                b.source_url, b.hardcover_id, b.hardcover_slug, b.hardcover_tags,
                b.fandoms, b.work_status, b.words, b.parts, b.ficbook_meta,
-               l.book_id is not null as in_library, l.my_genre_id, l.notes, l.my_description, l.file_url
+               l.book_id is not null as in_library, l.notes, l.my_description, l.file_url,
+               (select g.name from my_genres g where g.id = l.my_genre_id) as my_genre
         from books b left join library l on l.book_id = b.id and l.user_id = %(u)s
         where b.id = %(b)s""", p)
     if not b:
@@ -313,10 +314,6 @@ def find_books(user_id: str, q: str) -> list[dict]:
                       where ba.book_id = b.id and a.name ilike %(q)s)
         order by (l.book_id is null), coalesce(b.title_ru, b.title)
         limit 8""", {"u": user_id, "q": "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"})
-
-
-def genres(user_id: str) -> list[dict]:
-    return fetch_all("select id, name, color from my_genres where user_id = %s order by name", (user_id,))
 
 
 def series_names() -> list[str]:

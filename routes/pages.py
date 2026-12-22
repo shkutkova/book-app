@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 from starlette.concurrency import run_in_threadpool
 
-from services import auth, catalog, ai, covers, epub, ficbook, hardcover_api, kindle, library, queries
+from services import auth, catalog, ai, covers, epub, ficbook, genres, hardcover_api, kindle, library, queries
 from services.users import current_user_id
 
 router = APIRouter()
@@ -94,7 +94,7 @@ templates.env.globals.update(LOGIN_ON=auth.password, STATUS=queries.STATUS_NAMES
                              # ?v=<хеш> у стилей и скриптов: после выкладки браузер берёт новые файлы, а не из кэша
                              CSS_V=hashlib.md5(b"".join((Path(__file__).parent.parent / "static" / f).read_bytes()
                                                         for f in ("style.css", "filters.js", "desc.js", "views.js",
-                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js",
+                                                                  "workshop.js", "cover_text.js", "motion.js", "glow.js", "fx.js", "look.css", "look.js", "sky.js",
                                                                   "v2.css", "v2.js", "stats.js"))).hexdigest()[:8])
 
 
@@ -282,7 +282,7 @@ def stats(request: Request):
     reads = [{"d": r["finished_at"].isoformat() if r["finished_at"] else None, "id": r["id"],
               "t": r["title"], "c": r["cover_url"], "p": r["pages"],
               "r": float(r["rating"]) if r["rating"] is not None else None,
-              "g": r["genre"], "a": r["authors"],
+              "g": genres.genre_of(r["kind"], r["genre"], r["hardcover_tags"], r["ficbook_meta"]), "a": r["authors"],
               "s": r["started_at"].isoformat() if r.get("started_at") else None, "k": r.get("kind")}
              for r in queries.stats(current_user_id())]
     if is_v2(request):  # новый вид: плитки, «Дни с книгой», достижения, книги по месяцам, жанры
@@ -448,7 +448,8 @@ def book_page(request: Request, book_id: int, error: str | None = None, review: 
     own = [t for t in dict.fromkeys(b["tropes"] + queries.tropes(user_id)) if t not in common]
     tropes = {**library.TROPES, **({"Свои": own} if own else {})}
     return templates.TemplateResponse(request, "book.html", {
-        "b": b, "genres": queries.genres(user_id), "series_names": queries.series_names(),
+        "b": b, "genres": genres.options(b["kind"], b["my_genre"]), "my_genre": genres.manual(b["my_genre"]),
+        "auto_genre": genres.auto(b["kind"], b["hardcover_tags"], b["ficbook_meta"]), "series_names": queries.series_names(),
         "error": error, "today": date.today().isoformat(),
         "cols": queries.book_collections(user_id, book_id) if b.get("in_library") else [],
         "open_review": review == "1" and b.get("status") in ("finished", "dnf"),

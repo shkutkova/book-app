@@ -169,8 +169,10 @@
   {% endif %}
 
   {# Метки у книг и фанфиков одинаковые: жанры, настроение, предупреждения (hardcover_tags).
-     У фанфика, пока жанры не правила, — метки с ficbook вместо жанров. Группа = заголовок + ряд меток #}
-  {% if tags.get('genres') or tags.get('moods') or tags.get('content_warnings') %}
+     У фанфика, пока жанры не правила, — метки с ficbook вместо жанров. Группа = заголовок + ряд меток.
+     Последней в том же ряду — «Мои заметки» из «Настроек»; пусто — блока нет #}
+  {% set notes = b.notes if b.in_library else '' %}
+  {% if tags.get('genres') or tags.get('moods') or tags.get('content_warnings') or notes %}
   <div class="bp-tags">
     {% if tags.get('genres') %}
     <div class="tag-group"><h2>Жанры</h2>
@@ -197,6 +199,9 @@
         {{ more(tags.content_warnings|length - SHOW) }}
       </div>
     </div>
+    {% endif %}
+    {% if notes %}
+    <div class="tag-group bp-notes"><h2>Мои заметки</h2><div class="note" tabindex="0" role="group" aria-label="Мои заметки">{{ notes|md }}</div></div>
     {% endif %}
   </div>
   {% endif %}
@@ -273,8 +278,9 @@
             <div><label for="title">Название в оригинале</label><input id="title" name="title" value="{{ b.title }}" required style="width:100%"></div>
             <div><label for="title_ru">Название на русском</label><input id="title_ru" name="title_ru" value="{{ b.title_ru or '' }}" style="width:100%"></div>
             <div><label for="genre">Мой жанр</label>
-              <select id="genre" name="my_genre_id"><option value="">—</option>
-                {% for g in genres %}<option value="{{ g.id }}" {{ 'selected' if b.my_genre_id == g.id }}>{{ g.name }}</option>{% endfor %}</select></div>
+              {# пусто — жанр сайт определяет сам по меткам (services/genres.py) #}
+              <select id="genre" name="my_genre"><option value="">{{ 'Сам: ' ~ auto_genre if auto_genre else 'Не определился' }}</option>
+                {% for g in genres %}<option {{ 'selected' if my_genre == g }}>{{ g }}</option>{% endfor %}</select></div>
             <div><label for="kind">Это</label>
               <select id="kind" name="kind">{% for k, v in [('book', 'Книга'), ('fanfic', 'Фанфик')] %}<option value="{{ k }}" {{ 'selected' if b.kind == k }}>{{ v }}</option>{% endfor %}</select></div>
           </div>
