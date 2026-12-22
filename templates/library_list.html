@@ -54,10 +54,20 @@
 </div>
 <div class="find-row">
   <input type="search" id="find" class="find" placeholder="Найти по названию или автору" aria-label="Поиск">
+  <div class="seg-pair">
+  {# порядок — только в «Книгах» и «Фанфиках» (там есть add_url): у подборок он свой. Сортирует views.js #}
+  {% if add_url %}
+  <div class="seg small sort-switch" role="group" aria-label="Порядок">
+    {% for v, name in [('new', 'Сначала новые'), ('abc', 'A-Z')] %}
+    <button type="button" data-sort="{{ v }}"{% if v == 'abc' %} title="По алфавиту"{% endif %} aria-pressed="{{ 'true' if v == 'new' else 'false' }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+  {% endif %}
   <div class="seg small view-switch" role="group" aria-label="Вид">
     {% for v, name in [('cards', 'Карточки'), ('feed', 'Лента')] %}
     <button type="button" data-view="{{ v }}" aria-pressed="false">{{ name }}</button>
     {% endfor %}
+  </div>
   </div>
 </div>
 

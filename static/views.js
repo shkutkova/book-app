@@ -12,6 +12,26 @@
   });
   mark();
 
+  // Порядок: сервер отдаёт «сначала новые», по алфавиту — переставляем карточки внутри групп; выбор помнит браузер
+  const sorts = document.querySelectorAll('.sort-switch [data-sort]');
+  if (sorts.length) {
+    const name = c => c.querySelector('.ttl').textContent.replace(/^[^\p{L}\p{N}]+/u, '');  // без кавычек в начале
+    const lists = [...lib.querySelectorAll('.cards')].map(box => {
+      const fresh = [...box.children];
+      return {box, new: fresh, abc: fresh.map(c => [name(c), c]).sort((a, b) => a[0].localeCompare(b[0], 'ru', {numeric: true})).map(x => x[1])};
+    });
+    const sort = by => {
+      lists.forEach(l => l.box.append(...l[by]));
+      sorts.forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === by));
+    };
+    sorts.forEach(b => b.onclick = () => {
+      sort(b.dataset.sort);
+      try { localStorage.setItem('libSort', b.dataset.sort); } catch {}
+    });
+    let by; try { by = localStorage.getItem('libSort'); } catch {}
+    if (by === 'abc') sort(by);
+  }
+
   // Свечение карточки в ленте — размытая копия её обложки (видна только в ленте)
   lib.querySelectorAll('.book-card').forEach(card => {
     const img = card.querySelector('.cover img');

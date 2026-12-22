@@ -250,29 +250,33 @@ FIRST_SERIES = """
 # Описания для вида «Лента»: аннотация и своё «Подробнее»
 LIST_DESC = "coalesce(b.description_ru, b.description) as annot, l.my_description"
 
+# Сначала недавно добавленные. Дата — library.added_at (миграция 015); через to_jsonb, чтобы без миграции
+# запрос не падал. У добавленных раньше даты нет — они ниже, по номеру записи (больше — новее)
+NEW_FIRST = "(to_jsonb(l)->>'added_at')::timestamptz desc nulls last, b.id desc"
+
 
 def books(user_id: str) -> list[dict]:
-    """Книги (не фанфики) в твоей библиотеке: с первой серией и последним прочтением."""
+    """Книги (не фанфики) в твоей библиотеке: с первой серией и последним прочтением; недавно добавленные сверху."""
     return fetch_all(f"""
         select {BOOK_FIELDS}, {FIRST_SERIES}, {LIST_DESC},
                (select max(r.finished_at) from reads r
                  where r.book_id = b.id and r.user_id = %(u)s) as finished_at
         from library l join books b on b.id = l.book_id
         where l.user_id = %(u)s and b.kind = 'book'
-        order by finished_at desc nulls last, coalesce(b.title_ru, b.title)""", {"u": user_id})
+        order by {NEW_FIRST}""", {"u": user_id})
 
 
 # ------------------------------------------------------------------ фанфики
 
 def fanfics(user_id: str) -> list[dict]:
-    """Фанфики в твоей библиотеке: сначала те, что читаешь, потом по названию."""
+    """Фанфики в твоей библиотеке: недавно добавленные сверху."""
     return fetch_all(f"""
         select {BOOK_FIELDS}, b.work_status, {FIRST_SERIES}, {LIST_DESC},
                (select max(r.finished_at) from reads r
                  where r.book_id = b.id and r.user_id = %(u)s) as finished_at
         from library l join books b on b.id = l.book_id
         where l.user_id = %(u)s and b.kind = 'fanfic'
-        order by l.status = 'reading' desc, coalesce(b.title_ru, b.title)""", {"u": user_id})
+        order by {NEW_FIRST}""", {"u": user_id})
 
 
 MINI_PAGES = 200  # «миник» — фанфик до 200 страниц включительно

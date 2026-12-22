@@ -201,6 +201,10 @@ def _save_review(u, bid, f):
     print("REVIEW", bid, ascii(REVIEWS[bid]), ascii(BOOK_TROPES[bid]))
 _lib.save_review = _save_review
 _lib.delete_review = lambda u, bid: (REVIEWS.pop(bid, None), BOOK_TROPES.pop(bid, None))
+# «Книги» и «Фанфики» — недавно добавленные сверху (в базе — NEW_FIRST, тут просто по id)
+_b9, _f9 = queries.books, queries.fanfics
+queries.books = lambda u: sorted(_b9(u), key=lambda b: -b["id"])
+queries.fanfics = lambda u: sorted(_f9(u), key=lambda b: -b["id"])
 # Подборки — в памяти до перезапуска. Порядок «последней» — по счётчику TICK (как added_at)
 import itertools as _it
 _tick = _it.count(100)

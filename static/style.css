@@ -404,6 +404,7 @@ h1.with-booky img{width:clamp(56px,8vw,84px);height:auto;margin:-.6rem 0;filter:
 /* ---------- вид списка: карточки (по умолчанию) / лента с описанием — .lib[data-view] */
 .find-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-bottom:.5rem}
 .find-row .find{margin-bottom:0}
+.seg-pair{display:flex;flex-wrap:wrap;gap:.5rem}
 .book-card .ttl{color:var(--text)}
 .book-card .ttl:hover{text-decoration:none}
 .book-card .ttl::after{content:"";position:absolute;inset:0;border-radius:inherit}  /* вся карточка — ссылка */

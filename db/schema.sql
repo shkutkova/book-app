@@ -134,6 +134,7 @@ create table library (
     notes        text,
     my_description text,                          -- «Подробнее»: своё описание (пересказ из Notion)
     file_url     text,                            -- свой файл книги (Google Диск) — кнопка «Скачать»
+    added_at     timestamptz default now(),       -- когда добавлена (пусто — до миграции 015); порядок в списках
     primary key (user_id, book_id)
 );
 
