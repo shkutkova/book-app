@@ -33,6 +33,7 @@ FastAPI + Jinja2 (серверный рендер, без JS-фреймворк�
 - `services/catalog.py` — книги из Hardcover в каталог (добавление, «Обновить», «Связать»)
 - `services/hardcover_api.py` — синхронный клиент Hardcover GraphQL; `hardcover.py`/`search.py` — старый async-клиент
 - `services/genres.py` — жанр для статистики: «Мой жанр» (если не «Fan Fiction»), иначе по меткам Hardcover / ficbook — правила сверху вниз; в базе не хранится
+- Подборка «МИНИ» (`/collections/mini`, `queries.minis`) — фанфики до 200 страниц, собирается сама, в базе не хранится
 - `services/advice.py` — советы привидения (`/advice`, старый вид): только фанфики из «Хочу прочитать», по оценкам, избранному и отмеченному в отзывах
 - `services/ai.py` — «Подробнее» (`library.my_description`): ссылка в режим ИИ Google (`ask_url`) или Gemini API с поиском
 - `services/ficbook.py` + `static/ficbook_bookmarklet.js` — фанфики через закладку в браузере

@@ -275,6 +275,15 @@ def fanfics(user_id: str) -> list[dict]:
         order by l.status = 'reading' desc, coalesce(b.title_ru, b.title)""", {"u": user_id})
 
 
+MINI_PAGES = 200  # «миник» — фанфик до 200 страниц включительно
+
+
+def minis(user_id: str) -> list[dict]:
+    """Подборка «МИНИ» собирается сама, в базе не хранится: короткие фанфики, сначала самые короткие.
+    Без числа страниц — не попадают."""
+    return sorted((b for b in fanfics(user_id) if 0 < (b["pages"] or 0) <= MINI_PAGES), key=lambda b: b["pages"])
+
+
 # ------------------------------------------------------------------ книга
 
 def book_detail(user_id: str, book_id: int) -> dict | None:

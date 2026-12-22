@@ -10,7 +10,7 @@
 {% set total = groups.values()|map('length')|sum %}
 {% set favs = groups.values()|sum(start=[])|selectattr('is_favorite')|list %}
 {# «Добавить» — в шапке; справа от заголовка — большой огонёк: показать только избранное (ещё раз — все) #}
-{% if collection %}{% from "_macros.html" import back %}{{ back('/collections', 'Подборки') }}{% endif %}
+{% if collection or auto_note %}{% from "_macros.html" import back %}{{ back('/collections', 'Подборки') }}{% endif %}
 <div class="list-head">
   {% if collection %}
   {# Подборка: цветной квадратик, название; «Изменить» — название и цвет, «Удалить» — сама подборка (книги остаются) #}
@@ -36,6 +36,7 @@
   {% if favs %}<button type="button" data-show="fav" aria-pressed="false" class="fav-big" aria-label="Избранное: {{ favs|length }}"
     title="Избранное · {{ favs|length }}">{{ icon('flame', 30) }}<span class="n">{{ favs|length }}</span></button>{% endif %}
 </div>
+{% if auto_note and total %}<p class="muted">{{ auto_note }}</p>{% endif %}
 
 {% if total %}
 <div class="filters" role="group" aria-label="Показать">

@@ -647,8 +647,18 @@ def fanfics_page(request: Request):
 
 @router.get("/collections", response_class=HTMLResponse)
 def collections_page(request: Request, error: str | None = None):
+    user_id = current_user_id()
+    minis = queries.minis(user_id)
+    minis.sort(key=lambda b: b["status"] != "want_to_read")  # на плитке — обложки непрочитанных
     return templates.TemplateResponse(request, "collections.html",
-                                      {"cols": queries.collections(current_user_id()), "error": error})
+                                      {"cols": queries.collections(user_id), "minis": minis, "error": error})
+
+
+@router.get("/collections/mini", response_class=HTMLResponse)
+def minis_page(request: Request):
+    return _library_list(request, queries.minis(current_user_id()), title="МИНИ", booky="/static/img/booky/2-18.webp",
+                         auto_note=f"Фанфики до {queries.MINI_PAGES} страниц. Собираются сами, сначала самые короткие.",
+                         empty_text=f"Пока пусто: здесь сами появятся фанфики до {queries.MINI_PAGES} страниц.")
 
 
 @router.get("/collections/{collection_id}", response_class=HTMLResponse)
