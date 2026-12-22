@@ -130,19 +130,20 @@
     document.addEventListener('click', e => { if (!box.hidden && !e.composedPath().some(x => x.classList?.contains('bot'))) close(); });
     // на главной раз за заход зовёт за советом
     let asked = true; try { asked = sessionStorage.ghostAsked; sessionStorage.ghostAsked = 1; } catch {}
-    if (!asked && location.pathname === '/') {
+    if (!asked) {
       bubble.textContent = 'Подобрать, что почитать?'; bubble.classList.remove('off'); bubble.classList.add('pop');
       bubble.addEventListener('click', open); setTimeout(hush, 9000);
     }
-    // глаза привидения и «oo» в названии сайта следят за курсором
-    const eyes = ghost.querySelector('.eyes'), pupils = [...document.querySelectorAll('.wm .oo b')];
-    const look = (el, e, r) => {
-      const b = el.getBoundingClientRect(), dx = e.clientX - b.x - b.width / 2, dy = e.clientY - b.y - b.height / 2, l = Math.hypot(dx, dy) || 1;
-      return [dx / l * r, dy / l * r];
-    };
-    addEventListener('pointermove', e => {
-      const [x, y] = look(ghost, e, 3.5); eyes.style.transform = `translate(${x}px,${y}px)`;
-      pupils.forEach(p => { const [px, py] = look(p.parentNode, e, 2.2); p.style.translate = `${px}px ${py}px`; });
-    }, {passive: true});
   }
+
+  // ---- глаза привидения (на главной) и «oo» в названии сайта (везде) следят за курсором
+  const eyes = ghost?.querySelector('.eyes'), pupils = [...document.querySelectorAll('.wm .oo b')];
+  const look = (el, e, r) => {
+    const b = el.getBoundingClientRect(), dx = e.clientX - b.x - b.width / 2, dy = e.clientY - b.y - b.height / 2, l = Math.hypot(dx, dy) || 1;
+    return [dx / l * r, dy / l * r];
+  };
+  addEventListener('pointermove', e => {
+    if (eyes) { const [x, y] = look(ghost, e, 3.5); eyes.style.transform = `translate(${x}px,${y}px)`; }
+    pupils.forEach(p => { const [px, py] = look(p.parentNode, e, 2.2); p.style.translate = `${px}px ${py}px`; });
+  }, {passive: true});
 })();

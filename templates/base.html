@@ -151,8 +151,8 @@
   <a href="/stats" class="{{ 'on' if path.startswith('/stats') }}">{{ icon('chart', 22) }}<span>Статистика</span></a>
 </div>
 <button type="button" class="to-top" aria-label="Наверх" title="Наверх">{{ icon('arrow-up', 22) }}</button>
-{# Привидение-помощник: по нажатию советует фанфик из «Хочу прочитать» (/advice, services/advice.py); глаза следят за курсором — look.js (в новом виде его нет) #}
-{% if not V2 %}
+{# Привидение-помощник: по нажатию советует фанфик из «Хочу прочитать» (/advice, services/advice.py); глаза следят за курсором — look.js. Только на главной: на других страницах мешает (в новом виде его нет) #}
+{% if not V2 and path == '/' %}
 <div class="bot">
   <section class="gh" id="advice" aria-label="Советы привидения" aria-live="polite" hidden></section>
   <p class="bubble off" id="say"></p>
