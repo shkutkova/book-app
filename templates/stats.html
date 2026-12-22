@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_v2.html" import days_cal %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
 <div class="stats-head">
@@ -15,36 +16,36 @@
 </div>
 
 <div class="dash">
-  {# Две колонки: раскрытый список книг сдвигает только то, что под ним в своей колонке #}
-  <div class="dash-col main">
-    <section class="card panel">
-      <div class="card-head">
-        <div><h2 id="time-title">По месяцам</h2><p class="lead" id="time-lead"></p></div>
-        <div class="tools">
-          <select id="month-pick" aria-label="Показать книги месяца"></select>
-          <div class="seg small" role="group" aria-label="Что считать">
-            <button id="by-books" class="on" type="button" aria-pressed="true">Книги</button>
-            <button id="by-pages" type="button" aria-pressed="false">Страницы</button>
-          </div>
+  {# Ряды: месяцы + авторы, жанры + дни с книгой, год за годом — карточки в ряду одной высоты; раскрыт список книг — растёт только его карточка #}
+  <section class="card panel p-wide">
+    <div class="card-head">
+      <div><h2 id="time-title">По месяцам</h2><p class="lead" id="time-lead"></p></div>
+      <div class="tools">
+        <select id="month-pick" aria-label="Показать книги месяца"></select>
+        <div class="seg small" role="group" aria-label="Что считать">
+          <button id="by-books" class="on" type="button" aria-pressed="true">Книги</button>
+          <button id="by-pages" type="button" aria-pressed="false">Страницы</button>
         </div>
       </div>
-      <div class="chart tall" id="time-chart" style="--series:var(--c1)"></div>
-      <div class="picked" id="time-picked"></div>
-    </section>
-    <section class="card panel sm">
-      <h2>Любимые авторы</h2><p class="lead" id="author-lead"></p>
-      <ol class="hbars" id="author-chart" style="--series:var(--c2)"></ol>
-      <div class="picked" id="author-picked"></div>
-    </section>
-  </div>
-  <div class="dash-col side">
-    <section class="card panel">
-      <h2>Жанры</h2><p class="lead" id="genre-lead"></p>
-      <div class="donut-wrap" id="genre-chart"></div>
-      <div class="picked" id="genre-picked"></div>
-    </section>
-  </div>
-  <section class="card panel full">
+    </div>
+    <div class="chart tall" id="time-chart" style="--series:var(--c1)"></div>
+    <div class="picked" id="time-picked"></div>
+  </section>
+  <section class="card panel p-side">
+    <h2>Любимые авторы</h2><p class="lead" id="author-lead"></p>
+    <ol class="hbars" id="author-chart" style="--series:var(--c2)"></ol>
+    <div class="picked" id="author-picked"></div>
+  </section>
+  <section class="card panel p-half p-genre">
+    <h2>Жанры</h2><p class="lead" id="genre-lead"></p>
+    <div class="donut-wrap" id="genre-chart"></div>
+    <div class="picked" id="genre-picked"></div>
+  </section>
+  <section class="card panel p-half">
+    <h2>Дни с книгой</h2><p class="lead">За последние 18 недель дней с книгой: {{ ach.cal_days }}</p>
+    {{ days_cal(ach) }}
+  </section>
+  <section class="card panel full p-year">
     <h2>Год за годом</h2><p class="lead">Сколько книг в каждом месяце. Чем ярче клетка — тем больше.</p>
     <div class="scroll"><div class="heat" id="year-table"></div></div>
   </section>

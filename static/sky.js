@@ -10,11 +10,9 @@
     amethyst: ['#170733', '#331060', '#a84df0', '#e06be0', '#7a5cf5', '#ff9edb'],
     emerald:  ['#04161f', '#0a2f3a', '#1fa884', '#2fc7b0', '#2b7fc4', '#b8f0a0'],
     azure:    ['#050f2e', '#0d2560', '#2f74e8', '#4fb4f2', '#5a6cf0', '#a8d8ff'],
-    rose:     ['#1f0719', '#451035', '#d6457f', '#f07a9c', '#a03a9c', '#ffc27a'],
-    sunset:   ['#1a0830', '#46124f', '#f0605a', '#f58a4f', '#9a48d0', '#ffc46b'],
     midnight: ['#080a1c', '#151a3c', '#5560b0', '#8088c8', '#3f6a9c', '#d6d2f0'],
   };
-  const NAME = {book: 'Цвет книги', amethyst: 'Аметист', emerald: 'Изумруд', azure: 'Лазурь', rose: 'Роза и золото', sunset: 'Закат', midnight: 'Полночь'};
+  const NAME = {book: 'Цвет книги', amethyst: 'Аметист', emerald: 'Изумруд', azure: 'Лазурь', midnight: 'Полночь'};
   const swatch = n => { const c = PAL[n]; return `linear-gradient(135deg,${c[2] || 'var(--amb)'},${c[3]} 50%,${c[5]})`; };
   const AWAY = 30 * 60e3;   // сколько не заходить, чтобы цвет сменился и без закрытия вкладки
   const read = (s, k) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };

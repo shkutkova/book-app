@@ -24,3 +24,16 @@
   </div>
 </article>
 {%- endmacro %}
+
+{# «Дни с книгой»: столбец — неделя, клетка — день; в обоих видах (стили — v2.css и look.css) #}
+{% macro days_cal(ach) %}
+<div class="heat2" role="img" aria-label="Дни, когда была начатая книга, за последние 18 недель">
+  <div class="hm"><span></span>{% for h in ach.cal_heads %}<span>{{ h }}</span>{% endfor %}</div>
+  <div class="hb">
+    {% for row in ach.cal %}<span>{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][loop.index0] }}</span>
+      {% for c in row %}{% if c.l < 0 %}<i class="fut"></i>{% else %}<i data-l="{{ c.l }}" title="{{ c.d.strftime('%d.%m.%Y') }}{{ ' — дочитала' if c.l == 4 else (' — книг в процессе: ' ~ c.l) if c.l else '' }}"></i>{% endif %}{% endfor %}
+    {% endfor %}
+  </div>
+</div>
+<div class="cal-legend">Без книги<i style="background:rgba(255,255,255,.08)"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i>дочитала</div>
+{% endmacro %}

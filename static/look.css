@@ -173,7 +173,7 @@ html[data-look=new]{
  .sky-menu summary:hover,.sky-row button:hover{scale:1.12}
  .sky-menu .menu{position:absolute;right:0;top:calc(100% + .8rem);z-index:20;padding:.9rem 1rem;border-radius:20px;background:color-mix(in srgb,var(--sky-deep,#320a68) 96%,#fff);box-shadow:0 24px 50px -18px #000c,inset 0 0 0 1px #ffffff2e}
  .sky-menu .menu p{margin:0;font-weight:800;font-size:.86rem;color:var(--text)}
- .sky-row{display:grid;grid-template-columns:repeat(4,36px);gap:.75rem;margin:.75rem 0}
+ .sky-row{display:grid;grid-template-columns:repeat(3,36px);gap:.75rem;margin:.75rem 0}
  .sky-row button{width:36px;height:36px;display:grid;place-items:center;color:#26113f}
  .sky-row [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--sky-deep,#320a68),0 0 0 5px var(--butter)}
  .sky-row :focus-visible,.sky-menu summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -305,3 +305,27 @@ html[data-look=new] #time-chart{
  .smenu .sky-menu .menu{right:auto;left:0;top:auto;bottom:calc(100% + .8rem)}
  @media (max-height:760px){.smenu{gap:.6rem;padding-block:.8rem}.s-nav>a{padding-block:.42rem}.s-sub a{padding-block:.22rem}}
 }}
+
+/* ---- статистика: жанры — кольцо слева, список справа; «Дни с книгой» — календарь; «Год за годом» — на всю ширину */
+html[data-look=new]{
+ /* высота графика — чтобы низ месяцев и авторов совпал; плитки не переносятся по одной */
+ @media (min-width:1001px){#time-chart.tall{height:340px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ .p-genre{container-type:inline-size}
+ @container (min-width:430px){.donut-wrap{flex-direction:row;align-items:center;gap:1.6rem}.donut-ring{margin:0}}
+ .p-side .hbars{display:flex;flex-direction:column;justify-content:space-around}
+ .heat2{margin-block:auto}
+ .heat2 :is(.hm,.hb){display:grid;grid-template-columns:26px repeat(18,minmax(0,1fr));gap:clamp(3px,.4vw,5px)}
+ .heat2 .hm{margin-bottom:6px;font-size:.74rem;font-weight:700;color:var(--mut)}.heat2 .hm span{white-space:nowrap;min-width:0}
+ .heat2 .hb span{font-size:.76rem;font-weight:700;color:var(--mut);align-self:center}
+ /* цвета — как в новом виде (v2.css): сиреневый по числу книг, розовый со свечением — день, когда дочитала */
+ :is(.heat2,.cal-legend){--lav:#c9b6f2;--acc:#efc3e1}
+ :is(.heat2,.cal-legend) i{aspect-ratio:1;border-radius:28%;background:#ffffff14}
+ :is(.heat2,.cal-legend) i[data-l="1"]{background:color-mix(in oklab,var(--lav) 35%,transparent)}
+ :is(.heat2,.cal-legend) i[data-l="2"]{background:color-mix(in oklab,var(--lav) 65%,transparent)}
+ :is(.heat2,.cal-legend) i[data-l="3"]{background:var(--lav)}
+ :is(.heat2,.cal-legend) i[data-l="4"]{background:var(--acc);box-shadow:0 0 12px -2px var(--acc)}
+ .heat2 i.fut{background:none;box-shadow:inset 0 0 0 1px #ffffff14}
+ .cal-legend{display:flex;align-items:center;gap:5px;margin-top:1rem;font-size:.8rem;color:var(--mut)}
+ .cal-legend i{width:13px;height:13px}.cal-legend i:first-of-type{margin-left:.3rem}.cal-legend i:last-of-type{margin-right:.3rem}
+ @media (min-width:761px){.p-year .heat{width:100%;grid-template-columns:3.2rem repeat(12,minmax(0,1fr)) 3.4rem}}
+}

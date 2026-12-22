@@ -18,7 +18,7 @@ python main.py            # http://127.0.0.1:8000
 `.env` (не коммитить, не выводить значения): `DATABASE_URL`, `HARDCOVER_TOKEN` (только чтение); необязательные: `APP_PASSWORD` (вход; без него вход выключен и висит предупреждение), `SESSION_SECRET`, `APP_USER_ID`, `APP_BASE_URL` (внешний адрес — для закладки ficbook и команды iPhone; на Render берётся `RENDER_EXTERNAL_URL`), `GOOGLE_BOOKS_KEY` (без него Google Books часто отвечает 429), `GEMINI_API_KEY` (кнопка «Написать с ИИ»; модель — `GEMINI_MODEL`; из России ключ не создать — страна аккаунта). Без ключа — «Спросить Google ИИ»: ссылка в режим ИИ Google с запросом из карточки.
 `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` (получить: `scripts/gmail_token.py`), `KINDLE_EMAIL` — «Отправить на Kindle» в мастерской (Gmail API: SMTP с бесплатного Render закрыт). Без них кнопки нет.
 
-Хостинг — Render, `render.yaml` (free, автодеплой из `main`, засыпает через 15 мин).
+Хостинг — Render, `render.yaml` (free, засыпает через 15 мин). После push пользователь выкладывает сама (Manual Deploy) — обновления сайта не ждать и не опрашивать.
 После отката (Rollback) Render сам выключает Auto-Deploy — включить: Settings → Build & Deploy → Auto-Deploy → On Commit. Версии в `requirements.txt` закреплены; Python на Render — 3.13 (`PYTHON_VERSION`), локально 3.14.
 
 Вход: `services/auth.py` + middleware в `main.py` — без входа открыты только `/login` и `/static/`. Новые публичные адреса (например, для PWA: manifest) добавлять в `auth.OPEN_PATHS`.
