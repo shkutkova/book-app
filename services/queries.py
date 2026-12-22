@@ -128,6 +128,17 @@ def shelf(user_id: str) -> dict:
     return shelves
 
 
+def advice_data(user_id: str) -> list[dict]:
+    """Для советов привидения (services/advice.py): вся библиотека с метками и отмеченным в отзывах («что понравилось»)."""
+    return fetch_all(f"""
+        select {BOOK_FIELDS}, b.hardcover_tags, b.ficbook_meta, b.fandoms, b.pairings,
+               (select array_agg(t.name) from library_liked_tags x join liked_tags t on t.id = x.tag_id
+                 where x.user_id = %(u)s and x.book_id = b.id) as tropes
+        from library l join books b on b.id = l.book_id
+        where l.user_id = %(u)s
+        order by b.id""", {"u": user_id})
+
+
 # ------------------------------------------------------------------ статистика
 
 def stats(user_id: str) -> list[dict]:

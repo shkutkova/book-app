@@ -248,6 +248,19 @@ for _k in _kindle.KEYS: os.environ[_k] = "fake"
 os.environ["KINDLE_EMAIL"] = "me_fake@kindle.com"
 _kindle.send = lambda data, name, title="": (print("KINDLE", name, len(data)), "me_fake@kindle.com")[1]
 
+# Советы привидения: прочитанное с оценками и фанфики из «Хочу прочитать»
+def _advice(u):
+    r = random.Random(5)
+    T = ["Слоуберн", "От врагов к возлюбленным", "Ангст", "Hurt/Comfort", "Юмор", "Драма", "Флафф", "Детектив", "PWP", "Повседневность", "Соулмейты"]
+    def bk(i, st, **k):
+        fic = st == "want_to_read" or i % 2 == 0
+        return dict(B(i, st, kind="fanfic" if fic else "book", cov=COV if i % 2 else None), is_next=False,
+                    hardcover_tags={} if fic else {"genres": ["Fiction", "Fantasy"], "moods": ["dark"]},
+                    ficbook_meta={"tags": r.sample(T, 4)} if fic else {}, fandoms=["Гарри Поттер"] if fic else [],
+                    pairings=["Гермиона Грейнджер/Драко Малфой"] if fic and i % 4 else [], tropes=["Slow burn"] if i % 8 == 0 else None, **k)
+    return [bk(i, "dnf" if i % 11 == 0 else "finished") for i in range(1, 60)] + [bk(300 + i, "want_to_read") for i in range(14)]
+queries.advice_data = _advice
+
 import uvicorn
 from main import app
 from fastapi.responses import RedirectResponse as _Redir

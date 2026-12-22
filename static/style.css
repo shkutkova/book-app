@@ -1218,17 +1218,24 @@ nav .links a.on{text-decoration-color:var(--sec)}
 .col-del{color:#ffb3c4}
 @media (max-width:640px){.cols-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* ---------- загрузка страницы и сохранение (motion.js, pageLoading): полоска сверху и плашка с привидением ---------- */
-.pl{position:fixed;inset:0;z-index:70;pointer-events:none;animation:pl-in .2s .15s both}
+/* ---------- загрузка страницы и сохранение (motion.js, pageLoading): книги складываются в стопку, привидение подпрыгивает всё выше ---------- */
+.pl{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:14px;
+ background:radial-gradient(circle,#160a2ecc,#160a2e66 70%);animation:pl-in .2s .15s both}
 @keyframes pl-in{from{opacity:0}}
-.pl-bar{position:absolute;left:0;right:0;top:0;height:calc(4px + env(safe-area-inset-top));overflow:hidden;background:#ffffff26}
-.pl-bar::before{content:"";position:absolute;inset:0;width:45%;border-radius:9px;background:linear-gradient(90deg,transparent,var(--p-butter),var(--p-pink));animation:pl-run 1.1s linear infinite}
-@keyframes pl-run{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
-.pl p{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;margin:0;padding:.6rem 1.2rem .6rem .9rem;border-radius:999px;
- background:var(--surface);border:1px solid #ffffff3a;color:var(--text);font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 16px 34px -12px #0b0020}
-.pl svg{width:26px;flex:none;animation:pl-hop .7s ease-in-out infinite alternate}
-@keyframes pl-hop{from{transform:translateY(2px)}to{transform:translateY(-6px)}}
-@media (max-width:720px){.pl p{bottom:calc(6.2rem + env(safe-area-inset-bottom))}}
+.pl svg{width:170px;overflow:visible}
+.pl p{margin:0;padding:.6rem 1.3rem;border-radius:999px;background:#fff3dcb8;border:1px solid #fff8ea99;color:var(--ink);font-weight:800;font-size:.95rem;
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pl .ey{animation:pl-ey 1.6s ease-in-out infinite}@keyframes pl-ey{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.pl .top{animation:pl-top 3.2s ease-in-out infinite}
+@keyframes pl-top{0%,8%{transform:none}20%{transform:translateY(-38px)}28%{transform:translateY(-20px)}40%{transform:translateY(-58px)}48%{transform:translateY(-40px)}60%{transform:translateY(-78px)}68%,90%{transform:translateY(-60px)}100%{transform:none}}
+.pl .b0{animation:pl-b0 3.2s cubic-bezier(.3,1.3,.5,1) infinite}.pl .b1{animation:pl-b1 3.2s cubic-bezier(.3,1.3,.5,1) infinite}
+.pl .b2{animation:pl-b2 3.2s cubic-bezier(.3,1.3,.5,1) infinite}.pl .b3{animation:pl-b3 3.2s cubic-bezier(.3,1.3,.5,1) infinite}
+@keyframes pl-b0{0%{transform:translateX(-60px);opacity:0}10%,92%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes pl-b1{0%,18%{transform:translateX(60px);opacity:0}30%,92%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes pl-b2{0%,38%{transform:translateX(-60px);opacity:0}50%,92%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes pl-b3{0%,58%{transform:translateX(60px);opacity:0}70%,92%{transform:none;opacity:1}100%{opacity:0}}
+/* без движения — готовая стопка, привидение наверху */
+@media (prefers-reduced-motion:reduce){.pl .top{transform:translateY(-60px)}}
 
 /* ---------- страница книги: кнопки блока названия на телефоне (старый вид) ---------- */
 .corner .lbl{display:none}

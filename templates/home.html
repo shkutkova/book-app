@@ -129,15 +129,6 @@
   {% else %}
   <p class="q-empty">Очередь пуста. На странице книги из «Хочу прочитать» нажми «Читать следующей» — она встанет сюда.</p>
   {% endif %}
-
-  {# подсказки привидения-помощника — из тех же цифр #}
-  {% set say = [] %}
-  {% if reading %}{% set _ = say.append('Сейчас читаешь: ' ~ reading|length ~ ' ' ~ plural(reading|length, 'книгу', 'книги', 'книг')|trim ~ '.') %}{% endif %}
-  {% if shelf.want %}{% set _ = say.append('Следующая в очереди — «' ~ (shelf.want[0].title_ru or shelf.want[0].title) ~ '».') %}{% endif %}
-  {% set _ = say.append('В этом месяце прочитано: ' ~ board.month_reads ~ '.') %}
-  {% if bm and bm.n > board.month_reads %}{% set _ = say.append('Рекорд года — ' ~ MONTHS[bm.month - 1] ~ ', ' ~ bm.n ~ '. До него не хватает ' ~ (bm.n - board.month_reads) ~ '.') %}{% endif %}
-  {% set _ = say.append('Серий закончено: ' ~ board.series_done ~ '.') %}
-  <script type="application/json" id="say-data">{{ say|tojson }}</script>
 </div>
 {% endblock %}
 

@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 from starlette.concurrency import run_in_threadpool
 
-from services import auth, catalog, ai, covers, epub, ficbook, genres, hardcover_api, kindle, library, queries
+from services import advice, auth, catalog, ai, covers, epub, ficbook, genres, hardcover_api, kindle, library, queries
 from services.users import current_user_id
 
 router = APIRouter()
@@ -261,6 +261,12 @@ def home(request: Request):
         data["ach"] = achievements(queries.achievements_data(current_user_id()))
         return templates.TemplateResponse(request, "home_v2.html", {**data, "year": today.year})
     return templates.TemplateResponse(request, "home.html", {**data, "year": today.year})
+
+
+@router.get("/advice")
+def ghost_advice():
+    """Советы привидения-помощника. Зовёт look.js по нажатию, не при загрузке страницы."""
+    return {"items": advice.tips(queries.advice_data(current_user_id()))}
 
 
 @router.post("/shelf/order")

@@ -74,14 +74,17 @@
     }).observe(el, {childList: true, characterData: true, subtree: true});
   });
 
-  // ---- загрузка: сразу после нажатия — полоска сверху и плашка с привидением («Загружаю…» / «Сохраняю…»), пока не откроется новая страница.
+  // ---- загрузка: сразу после нажатия — привидение на растущей стопке книг и надпись («Загружаю…» / «Сохраняю…»), пока не откроется новая страница.
   // Показ с задержкой — в CSS (.pl): быстрые переходы не мигают. Долго — сайт на бесплатном Render засыпает, так и пишем
   let pl = null, slow, stop;
   const loaded = () => { clearTimeout(slow); clearTimeout(stop); pl?.remove(); pl = null; };
   const loading = window.pageLoading = (text = 'Загружаю…') => {
     loaded();
     pl = document.createElement('div'); pl.className = 'pl';
-    pl.innerHTML = '<i class="pl-bar"></i><p role="status"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#fff6ea" d="M60 8c-28 0-44 22-44 50v58c0 6 6 8 10 4l8-8 10 10c2 2 5 2 7 0l9-10 9 10c2 2 5 2 7 0l10-10 8 8c4 4 10 2 10-4V58c0-28-16-50-44-50z"/><g fill="#26113f"><ellipse cx="46" cy="56" rx="7" ry="10"/><ellipse cx="78" cy="56" rx="7" ry="10"/></g></svg><span></span></p>';
+    const book = (i, x, w, c) => `<g class="b${i}"><rect x="${x}" y="${172 - i * 20}" width="${w}" height="18" rx="4" fill="${c}"/><path d="M${x + 12} ${172 - i * 20}v18M${x + w - 12} ${172 - i * 20}v18" stroke="#26113f" stroke-opacity=".35" stroke-width="2.5"/></g>`;
+    pl.innerHTML = `<svg viewBox="0 0 180 195" aria-hidden="true"><g class="top"><g transform="translate(40 74) scale(.84)"><path fill="#fff6ea" d="M60 8c-28 0-44 22-44 50v58c0 6 6 8 10 4l8-8 10 10c2 2 5 2 7 0l9-10 9 10c2 2 5 2 7 0l10-10 8 8c4 4 10 2 10-4V58c0-28-16-50-44-50z"/>
+      <g fill="#ffb9a0" opacity=".8"><ellipse cx="31" cy="74" rx="7" ry="4"/><ellipse cx="89" cy="74" rx="7" ry="4"/></g><g fill="none" stroke="#26113f" stroke-width="3" stroke-linecap="round"><circle cx="44" cy="56" r="14"/><circle cx="76" cy="56" r="14"/><path d="M58 55h4M54 78q6 5 12 0"/></g>
+      <g class="ey" fill="#26113f"><ellipse cx="44" cy="57" rx="4" ry="6"/><ellipse cx="76" cy="57" rx="4" ry="6"/></g></g></g>${book(0, 22, 136, '#c9b6ff')}${book(1, 34, 118, '#ffe19a')}${book(2, 26, 122, '#a8ecd0')}${book(3, 38, 108, '#ffb3d1')}</svg><p role="status"><span></span></p>`;
     const say = pl.querySelector('span'); say.textContent = text;
     document.body.append(pl);
     slow = setTimeout(() => { say.textContent = 'Ещё немного, сайт просыпается…'; }, 8000);

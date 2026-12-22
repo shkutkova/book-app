@@ -33,13 +33,14 @@ FastAPI + Jinja2 (серверный рендер, без JS-фреймворк�
 - `services/catalog.py` — книги из Hardcover в каталог (добавление, «Обновить», «Связать»)
 - `services/hardcover_api.py` — синхронный клиент Hardcover GraphQL; `hardcover.py`/`search.py` — старый async-клиент
 - `services/genres.py` — жанр для статистики: «Мой жанр» (если не «Fan Fiction»), иначе по меткам Hardcover / ficbook — правила сверху вниз; в базе не хранится
+- `services/advice.py` — советы привидения (`/advice`, старый вид): только фанфики из «Хочу прочитать», по оценкам, избранному и отмеченному в отзывах
 - `services/ai.py` — «Подробнее» (`library.my_description`): ссылка в режим ИИ Google (`ask_url`) или Gemini API с поиском
 - `services/ficbook.py` + `static/ficbook_bookmarklet.js` — фанфики через закладку в браузере
 - `services/epub.py` + `static/workshop.js` — «Мастерская epub» (`/workshop`): проверка и ремонт файла, обложка, страницы для Kindle; файл не хранится. `services/kindle.py` — отправка на Kindle через Gmail API
 - `db/schema.sql` — схема для пустой базы; `db/migrations/NNN_*.sql` — изменения для существующей
 - `scripts/import_notion.py`, `scripts/sync_hardcover.py` — разовые скрипты; `scripts/dev_fake.py` — локальный прогон без базы
 - `static/style.css` — вся тема; `CSS_V` в `pages.py` — хеш style.css и статичного JS (новый статичный JS — добавить туда)
-- `static/motion.js` — шапка прячется при прокрутке, «наверх», отклик после сохранения, цифры досчитываются, плашка «Загружаю… / Сохраняю…» (`pageLoading()`);
+- `static/motion.js` — шапка прячется при прокрутке, «наверх», отклик после сохранения, цифры досчитываются, загрузка — привидение на стопке книг, «Загружаю… / Сохраняю…» (`pageLoading()`);
   крутилка на кнопках — `busy()` в `base.html` (на все POST-формы сама); смена страниц — `@view-transition` в `<head>` base.html
 - `static/sky.js` — фон старого вида «Туманность» (WebGL2), цвет выбирается в меню слева / в шапке (`localStorage.skyPick`), по умолчанию случайный на каждый заход; без WebGL2 — пятна из `look.css`
 - `static/tint.js` — цвет названий книг и серий по обложке (`--tc`), общий для обоих видов; переключатель видов на сайте — «ver. 2» (в старом, основном) и «ver. 1» (в новом)

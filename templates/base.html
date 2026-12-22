@@ -151,11 +151,12 @@
   <a href="/stats" class="{{ 'on' if path.startswith('/stats') }}">{{ icon('chart', 22) }}<span>Статистика</span></a>
 </div>
 <button type="button" class="to-top" aria-label="Наверх" title="Наверх">{{ icon('arrow-up', 22) }}</button>
-{# Привидение-помощник: подсказки со страницы (#say-data), глаза следят за курсором — look.js (в новом виде его нет) #}
+{# Привидение-помощник: по нажатию советует фанфик из «Хочу прочитать» (/advice, services/advice.py); глаза следят за курсором — look.js (в новом виде его нет) #}
 {% if not V2 %}
 <div class="bot">
-  <p class="bubble off" id="say" aria-live="polite"></p>
-  <button type="button" id="ghost" aria-label="Привидение-помощник: следующая подсказка">
+  <section class="gh" id="advice" aria-label="Советы привидения" aria-live="polite" hidden></section>
+  <p class="bubble off" id="say"></p>
+  <button type="button" id="ghost" aria-label="Привидение-помощник: что почитать" aria-expanded="false" aria-controls="advice">
     <svg viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1d9c6"/></linearGradient></defs>
       <path fill="url(#gg)" d="M60 8c-28 0-44 22-44 50v58c0 6 6 8 10 4l8-8 10 10c2 2 5 2 7 0l9-10 9 10c2 2 5 2 7 0l10-10 8 8c4 4 10 2 10-4V58c0-28-16-50-44-50z"/>
       <ellipse cx="31" cy="74" rx="7" ry="4" fill="#ffb9a0" opacity=".8"/><ellipse cx="89" cy="74" rx="7" ry="4" fill="#ffb9a0" opacity=".8"/>

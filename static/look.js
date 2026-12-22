@@ -84,20 +84,56 @@
     });
   }
 
-  // ---- привидение: подсказки приходят со страницы (#say-data, сейчас — только главная); нет подсказок — просто подпрыгивает
-  const ghost = document.getElementById('ghost'), bubble = document.getElementById('say');
+  // ---- привидение: по нажатию советует фанфик из «Хочу прочитать» — по оценкам, избранному и отмеченному в отзывах; лучшие первыми.
+  // Подбор считает сервер (/advice), спрашиваем один раз на страницу и только по нажатию
+  const ghost = document.getElementById('ghost'), bubble = document.getElementById('say'), box = document.getElementById('advice');
   if (ghost) {
-    let SAY = [], i = 0, timer;
-    try { SAY = JSON.parse(document.getElementById('say-data')?.textContent || '[]'); } catch {}
-    const talk = () => {
-      if (!SAY.length) { ghost.classList.remove('hop'); void ghost.offsetWidth; ghost.classList.add('hop'); return; }
-      bubble.textContent = SAY[i++ % SAY.length];
-      bubble.classList.remove('off', 'pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-      clearTimeout(timer); timer = setTimeout(() => bubble.classList.add('off'), 9000);
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const btn = (cls, text, on) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = on; return b; };
+    let items = null, n = 0;
+    const hush = () => bubble.classList.add('off');
+    const close = () => { box.hidden = true; ghost.setAttribute('aria-expanded', 'false'); };
+    const note = text => box.replaceChildren(btn('gh-x', '×', close), mk('p', 'gh-note', text));
+    const show = () => {
+      const b = items[n % items.length];
+      const cover = mk('a', 'gh-c'); cover.href = `/book/${b.id}`; cover.tabIndex = -1;
+      if (b.c) { const im = mk('img'); im.src = b.c; im.alt = ''; cover.append(im); } else cover.append(mk('span', `img tone-${b.id % 6}`, b.t));
+      const title = mk('a', 'gh-t', b.t), text = mk('div', 'gh-b'), row = mk('div', 'gh-r'), card = mk('div', 'gh-card');
+      title.href = cover.href;
+      text.append(title, mk('p', 'gh-a', [b.a, b.pages && `${b.pages} стр.`].filter(Boolean).join(', ')), mk('p', 'gh-w', b.why)); card.append(cover, text);
+      if (items.length > 1) row.append(btn('main', 'Другой', () => { n++; show(); }));
+      if (!b.added) row.append(btn('', 'В следующие', e => {   // та же отметка, что на странице книги; ответ — переход, он не нужен
+        const t = e.currentTarget; window.busy?.(t, true);
+        fetch(`/book/${b.id}/next`, {method: 'POST', body: new URLSearchParams({is_next: 'on'}), redirect: 'manual'})
+          .then(r => { if (r.type !== 'opaqueredirect') throw r; b.added = true; window.bookAppChanged?.(); show(); })
+          .catch(() => { window.busy?.(t, false); t.textContent = 'Не вышло, ещё раз'; });
+      }));
+      if (b.added) row.append(mk('span', 'gh-ok', 'Добавлено в «Следующие»'));
+      box.replaceChildren(btn('gh-x', '×', close), mk('p', 'gh-h', 'Почитай этот фанфик'), card, row);
+      box.querySelector('.gh-x').setAttribute('aria-label', 'Закрыть советы');
     };
-    ghost.addEventListener('click', talk);
-    bubble.addEventListener('click', () => bubble.classList.add('off'));
-    if (SAY.length) talk(); else bubble.classList.add('off');
+    const open = async () => {
+      hush(); box.hidden = false; ghost.setAttribute('aria-expanded', 'true');
+      if (items?.length) return show();
+      note('Ищу на твоих полках…');
+      try {
+        const r = await fetch('/advice'); if (!r.ok) throw r;
+        items = (await r.json()).items;
+        items.length ? show() : note('Пока советовать нечего. Нужны фанфики в «Хочу прочитать» и оценки у прочитанных.');
+      } catch { items = null; note('Не получилось заглянуть на полки. Нажми на меня ещё раз чуть позже.'); }
+    };
+    ghost.addEventListener('click', () => {
+      ghost.classList.remove('hop'); void ghost.offsetWidth; ghost.classList.add('hop');
+      box.hidden ? open() : close();
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { close(); ghost.focus(); } });
+    document.addEventListener('click', e => { if (!box.hidden && !e.composedPath().some(x => x.classList?.contains('bot'))) close(); });
+    // на главной раз за заход зовёт за советом
+    let asked = true; try { asked = sessionStorage.ghostAsked; sessionStorage.ghostAsked = 1; } catch {}
+    if (!asked && location.pathname === '/') {
+      bubble.textContent = 'Подобрать, что почитать?'; bubble.classList.remove('off'); bubble.classList.add('pop');
+      bubble.addEventListener('click', open); setTimeout(hush, 9000);
+    }
     // глаза привидения и «oo» в названии сайта следят за курсором
     const eyes = ghost.querySelector('.eyes'), pupils = [...document.querySelectorAll('.wm .oo b')];
     const look = (el, e, r) => {
