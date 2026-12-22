@@ -241,20 +241,22 @@ html[data-look=new]{
  }
 }
 
-/* ---- счётчик «N-й день» у «Читаю сейчас» (home.html, day_count): заполненные кружки — прошли,
-   пустые — до обычного срока, персиковые — сверх него */
+/* ---- счётчик «N-й день» у «Читаю сейчас» (home.html, day_count): полоса до обычного срока,
+   белая чёрточка — обычный срок, персиковое — сверх него */
 html[data-look=new]{
  .dc{width:100%;max-width:400px;margin-top:.5rem}
  .dc-t{color:var(--text);font-size:.95rem;line-height:1.45;margin:0;text-wrap:pretty}
- .dc-t b{font-weight:800;color:var(--butter)}
+ .dc-t:not(.dc-no){display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .7rem}
+ .dc-t b{font:700 1.3rem/1.2 var(--display);letter-spacing:-.01em;color:#fff4dc}
+ .dc-t span{color:color-mix(in srgb,var(--text) 86%,transparent)}
  .dc-no{color:var(--mut);max-width:34ch}
- .dc-dots{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:.65rem 0 .3rem}
- .dc-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--lilac)}
- .dc-dots .d{background:var(--lilac)}
- .dc-dots .x{background:var(--peach);border-color:var(--peach)}
- .dc-dots .now{outline:2px solid #fff;outline-offset:2px}
+ .dc-bar{position:relative;height:14px;margin:.7rem 0 .5rem;border-radius:99px;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff1f}
+ .dc-bar i{position:absolute;top:0;bottom:0}
+ .dc-bar .f{left:0;width:min(var(--at),var(--us));min-width:14px;border-radius:99px;background:linear-gradient(90deg,var(--p-lilac),var(--p-pink));box-shadow:0 0 16px -3px var(--p-pink)}
+ .dc-bar .o{left:calc(var(--us) - 7px);right:0;border-radius:0 99px 99px 0;background:linear-gradient(90deg,var(--p-pink),var(--p-peach) 40%);box-shadow:0 0 16px -3px var(--p-peach)}
+ .dc-bar .t{left:var(--us);top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:9px;background:#fff}
 }
-@media (max-width:760px){html[data-look=new] .dc-dots{justify-content:center}}
+@media (max-width:760px){html[data-look=new] .dc-t{justify-content:center}}
 
 /* ---- «По месяцам» в статистике: столбики-овалы в пастели сайта, без подложки (как в новом виде, но без картинки) */
 html[data-look=new] #time-chart{
