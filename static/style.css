@@ -863,11 +863,15 @@ nav{view-transition-name:site-nav}
 /* Вкладки «Аннотация | Подробнее» — общий переключатель («единый вид» в конце файла); рамка блока описания — в тон вкладки */
 .bp-desc:has([data-tab=mine].on){border-color:#ffc6e240}.bp-desc:has([data-tab=annot].on){border-color:#b5dbff40}
 
-/* Описание на странице книги — как в журнале: блок во всю ширину, текст узкой колонкой по центру, крупнее, с буквицей.
+/* Описание на странице книги — текст целиком, во всю ширину блока, с буквицей; на широком экране справа — метки и заметки.
    «Почему это стоит прочитать?» (строка целиком **жирным**) — жёлтая плашка; плюсы («- **Плюс:** текст») — карточки с номерами */
-.bp-desc{padding-inline:max(1.6rem,calc((100% - 44rem) / 2))}
-.bp-desc .desc{font-size:1.12rem;line-height:1.75;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-.bp-desc .desc p{text-indent:1.6em;margin:0 0 1rem}
+@media (min-width:1000px){
+ .book-page:has(.bp-desc):has(.bp-tags){grid-template-columns:220px minmax(0,1fr) 270px;grid-template-areas:"cover title title" "cover mine mine" "desc desc tags" "review review review"}
+ .book-page .bp-desc~.bp-tags{grid-template-columns:minmax(0,1fr)}
+ html[data-v2] .book-page .bp-desc~.bp-tags{margin-top:1.6rem}
+}
+.bp-desc .desc{font-size:1.05rem;line-height:1.6;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.bp-desc .desc p{text-indent:1.6em;margin:0 0 .6rem}
 .bp-desc [data-pane]>p:first-child{text-indent:0}  /* у абзаца с буквицей отступ не нужен */
 .bp-desc [data-pane]>p:first-child::first-letter{float:left;font-family:var(--display);font-weight:700;font-size:3.3em;line-height:.85;margin:.1em .12em 0 0;color:var(--p-butter)}
 .bp-desc .desc h4{display:inline-block;margin:1.2rem 0 .8rem;padding:.25rem .8rem;border-radius:999px;background:var(--p-butter);color:var(--ink);font-size:.9rem}
