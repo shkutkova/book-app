@@ -35,7 +35,12 @@
 <body>
 {# фильтр «жидких» краёв для поиска-капли (fx.js) #}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
-  <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>
+  <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g"/>
+  {# сама форма — почти прозрачная, по краю — тонкая линия (как поле «Новая подборка») #}
+  <feMorphology in="g" operator="erode" radius="1" result="e"/><feComposite in="g" in2="e" operator="out" result="ring"/>
+  <feComponentTransfer in="e" result="fill"><feFuncA type="linear" slope=".08"/></feComponentTransfer>
+  <feComponentTransfer in="ring" result="line"><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+  <feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter></svg>
 {% if V2 %}
 {# фон-картинка страницы: главная — девушка у окна, библиотека и книга — замок академии, статистика — обсерватория; движение — v2.js #}
 <div class="v2-bg" aria-hidden="true"><div class="kb"><img id="v2img" src="/static/img/v2/{{ {'home': 'bg_home', 'stats': 'bg_stats'}.get(PG, 'bg_academy') }}.webp?v=2" alt=""></div><canvas id="v2sky"></canvas></div>
