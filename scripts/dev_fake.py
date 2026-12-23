@@ -40,10 +40,6 @@ queries.achievements_data = lambda u: {
     "fives": 54, "finished": 136, "series_done": 22, "reviews": 3}
 COV = "https://assets.hardcover.app/edition/31173970/920e9d065f6a8cd28ac63e6b326607da89bea878.jpeg"
 for r in rows: r["cover_url"] = COV if r["id"] % 3 == 0 else None
-queries.open_reads = lambda u: [
-    {"started_at": date.today() - timedelta(days=12), "id": 1, "title": "Читаю давно", "cover_url": COV, "status": "reading"},
-    {"started_at": date.today() - timedelta(days=4), "id": 2, "title": "Читаю сейчас", "cover_url": None, "status": "reading"},
-    {"started_at": date.today() - timedelta(days=20), "id": 4, "title": "Бросила", "cover_url": None, "status": "dnf"}]
 def B(i, st, kind="book", cov=None, **k):
     d = {"id": i, "kind": kind, "title": f"The Serpent and the Wings of Night {i}" if i % 3 else f"Книга {i}",
          "title_ru": "ОКРОВАВЛЕННЫЙ,РАСПУТНЫЙ И ЖАЛКИЙ" if i == 1 else None,  # длинное, без пробела после запятой — проверка переноса

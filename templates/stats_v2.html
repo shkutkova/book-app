@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon, stat_pic %}
 {% from "_v2.html" import ach_card, days_cal, month_cal %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
@@ -13,14 +13,16 @@
     <div class="v2-acts v2-period" id="period" role="group" aria-label="Период"></div>
   </section>
 
-  <div class="t4">
-    <div class="tl al" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:left 75%">{{ icon('finished', 22) }}<b id="k-books">0</b><small id="k-books-t">книг прочитано</small></div>
-    <div class="tl" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ icon('reading', 22) }}<b id="k-pages">0</b><small id="k-pages-t">страниц</small></div>
-    <div class="tl" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ icon('star', 22) }}<b id="k-rating">—</b><small>средняя оценка</small></div>
-    <div class="tl al" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left 35%">{{ icon('calendar', 22) }}<small>книга каждые</small><b id="k-days">—</b><small id="k-days-t">дней</small></div>
+  {# плитки — столбиком справа от календаря; на узком экране — над ним #}
+  <div class="mc-row">
+    <div class="t4">
+      <div class="tl" style="--pic:url(/static/img/v2/cardbg_books.webp);--pp:right 75%">{{ stat_pic('books') }}<b id="k-books">0</b><small id="k-books-t">книг прочитано</small></div>
+      <div class="tl" style="--pic:url(/static/img/v2/cardbg_quill.webp);--pp:right bottom">{{ stat_pic('pages') }}<b id="k-pages">0</b><small id="k-pages-t">страниц</small></div>
+      <div class="tl" style="--pic:url(/static/img/v2/cardbg_castle.webp);--pp:right top">{{ stat_pic('rating') }}<b id="k-rating">—</b><small>средняя оценка</small></div>
+      <div class="tl" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:right 35%">{{ stat_pic('tempo') }}<small>книга каждые</small><b id="k-days">—</b><small id="k-days-t">дней</small></div>
+    </div>
+    <section class="gc mc-card">{{ month_cal() }}</section>
   </div>
-
-  <section class="gc mc-card">{{ month_cal() }}</section>
 
   <section class="srow">
     <article class="gc wide al" style="--pic:url(/static/img/v2/cardbg_hour.webp);--pp:left center;--ps:auto 100%">
@@ -59,8 +61,6 @@
 </div>
 <script>
 const READS = {{ reads_json|safe }};
-// Начатое и не дочитанное: s — дата начала, now — читаю сейчас
-const OPEN_READS = {{ (open_json or '[]')|safe }};
 const THIS_YEAR = {{ year }};
 </script>
 <script src="/static/stats.js?v={{ CSS_V }}"></script>

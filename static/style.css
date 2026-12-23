@@ -546,7 +546,6 @@ h1.with-booky img{width:clamp(56px,8vw,84px);height:auto;margin:-.6rem 0;filter:
 .mc-nav b{min-width:9.5em;text-align:center}
 .mc-nav button{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff14;color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
 .mc-nav button:hover:not(:disabled){background:#ffffff2b}.mc-nav button:disabled{opacity:.3;cursor:default}
-.mc{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1.6rem;align-items:start}
 .mc-week,.mc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .mc-week{margin-bottom:6px;text-align:center;color:var(--mut);font-size:.8rem;font-weight:700}
 .mc-d{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:112px;padding:5px 4px 8px;
@@ -555,24 +554,40 @@ h1.with-booky img{width:clamp(56px,8vw,84px);height:auto;margin:-.6rem 0;filter:
 .mc-d i{align-self:flex-start;padding:0 4px;font-style:normal;font-size:.76rem;line-height:1.35;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
 .mc-d.today i{border-radius:99px;background:var(--p-butter);color:var(--ink)}
 button.mc-d{cursor:pointer;transition:background .15s}button.mc-d:hover{background:#ffffff1f}
-.mc-d[aria-pressed="true"]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--p-lilac)}
+.mc-d[aria-expanded="true"]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--p-lilac)}
 .mc-b{position:relative;width:min(100%,54px)}
 .mc-c{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 6px 12px -6px #000a}
 span.mc-c{overflow:hidden;padding:3px;color:var(--ink);font-size:.5rem;line-height:1.15;font-weight:800;text-align:left;overflow-wrap:anywhere}
-.mc-ok,.mc-n{position:absolute;display:grid;place-items:center;height:20px;min-width:20px;border-radius:99px;font-size:.7rem;font-weight:800;line-height:1}
-.mc-ok{top:-6px;right:-8px;background:var(--p-mint);color:var(--ink);box-shadow:0 0 0 2px #2b1053}
+.mc-n{position:absolute;display:grid;place-items:center;height:20px;min-width:20px;border-radius:99px;font-size:.7rem;font-weight:800;line-height:1}
 .mc-n{right:-8px;bottom:-4px;padding:0 5px;background:#14052c;color:#fff}
-.mc-day{scroll-margin-bottom:100px}   /* внизу на телефоне — меню */
-.mc-day h3{margin:0 0 .7rem;font-size:1.05rem}
-.mc-day ul{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
-.mc-day a{display:flex;align-items:center;gap:.8rem;padding:.4rem;border-radius:12px;color:var(--text);text-decoration:none}.mc-day a:hover{background:#ffffff14}
-.mc-day .mc-c{flex:none;width:46px}
+/* окошко дня — поверх страницы (popover), место у клетки ставит stats.js */
+.mc-day{position:absolute;inset:auto;margin:0;width:min(330px,calc(100vw - 20px));max-height:min(420px,70vh);overflow-y:auto;padding:.9rem;
+ --mut:#efe6ff;border:1px solid #ffffff66;border-radius:20px;background:linear-gradient(150deg,#ffffff38,#ffffff14);color:var(--text);outline:0;
+ -webkit-backdrop-filter:blur(26px) saturate(1.3) brightness(.62);backdrop-filter:blur(26px) saturate(1.3) brightness(.62);box-shadow:inset 0 1px 0 #ffffff80,0 24px 44px -14px #0b0020}
+.mc-day:popover-open{animation:mc-in .22s var(--ease-out)}@keyframes mc-in{from{transform:translateY(-8px) scale(.96)}}   /* без прозрачности: с ней стекло не размывает фон */
+.mc-day h3{margin:.2rem 2.4rem .5rem .4rem;font-size:1.05rem}
+.mc-x{position:absolute;top:.5rem;right:.5rem;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--mut);font-size:1.4rem;line-height:1;cursor:pointer}
+.mc-x:hover{background:#ffffff1f;color:var(--text)}
+.mc-day ul{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
+.mc-day a{display:flex;align-items:flex-start;gap:.9rem;padding:.5rem .4rem;border-radius:12px;color:var(--text);text-decoration:none}.mc-day a:hover{background:#ffffff14}
+.mc-day .mc-c{flex:none;width:72px}
 .mc-day a>span:last-child{min-width:0}
-.mc-day b{display:block;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}
-.mc-day small{color:var(--mut)}.mc-day small.done{color:var(--p-mint);font-weight:700}
-@media (max-width:900px){.mc{grid-template-columns:minmax(0,1fr)}}
+.mc-day b{display:block;margin-bottom:.15rem;line-height:1.3;overflow-wrap:anywhere}
+.mc-day small{display:block;color:var(--mut);font-size:.84rem;line-height:1.45}.mc-day .fin{color:var(--p-mint);font-weight:700}
+/* плитки с цифрами — столбиком справа от календаря */
+.mc-row{grid-column:1/-1;min-width:0}.dash .mc-row{margin-top:.9rem}
+@media (min-width:1001px){.mc-row{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:.9rem}
+ .mc-row>:first-child{order:2}
+ html[data-look] .mc-row :is(.kpis,.t4){grid-column:auto;grid-template-columns:minmax(0,1fr);margin:0;align-content:start}}
+/* картинка — отдельно в правом верхнем углу, текст занимает всю ширину плитки */
+.mc-row :is(.kpi,.tl){position:relative;display:block;min-height:0;padding:1rem 1.1rem}
+.mc-row :is(.kpi,.tl) .st-pic{position:absolute;z-index:1;top:.5rem;right:.6rem;width:48px;height:48px;margin:0;color:#2c1454;filter:none}
+html[data-v2] .mc-row .tl .st-pic{color:#ffe7b0;filter:drop-shadow(0 2px 5px #1b0838)}
+.mc-row :is(.kpi,.tl) :is(b,span,small){display:block;max-width:none}
+@media (max-width:640px){.mc-row .tl .st-pic{top:.45rem;right:.45rem;width:36px;height:36px}}
+.mc-row .kpi b{font-size:1.5rem;line-height:1.25;white-space:nowrap}.mc-row .tl small+b{margin-top:.2rem}
 @media (max-width:640px){.mc-week,.mc-grid{gap:3px}.mc-d{min-height:84px;padding:3px 2px 6px;border-radius:9px}.mc-d i{font-size:.68rem;padding:0 3px}
- .mc-b{width:min(100% - 6px,40px)}.mc-ok,.mc-n{height:17px;min-width:17px;font-size:.62rem}.mc-ok,.mc-n{right:-5px}.mc-n{padding:0 4px}
+ .mc-b{width:min(100% - 6px,40px)}.mc-n{height:17px;min-width:17px;font-size:.62rem;right:-5px;padding:0 4px}
  .mc-nav{width:100%;justify-content:space-between}}
 @media (max-width:640px){.chart{min-height:200px}.chart.tall{height:240px}.col small{font-size:.62rem}.val{font-size:.68rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

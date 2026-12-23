@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon, stat_pic %}
 {% from "_v2.html" import days_cal, month_cal %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
@@ -8,15 +8,17 @@
   <div class="seg" id="period" role="group" aria-label="Период"></div>
 </div>
 
-<div class="kpis">
-  <div class="kpi k1"><div><b id="k-books"></b><span id="k-books-t"></span></div>{{ icon('finished', 30) }}</div>
-  <div class="kpi k2"><div><b id="k-pages"></b><span id="k-pages-t"></span></div>{{ icon('reading', 30) }}</div>
-  <div class="kpi k3"><div><b id="k-rating"></b><span>средняя оценка из 5</span></div>{{ icon('star', 30) }}</div>
-  <div class="kpi k4"><div><span>книга каждые</span><b id="k-days"></b><span id="k-days-t">дней</span></div>{{ icon('calendar', 30) }}</div>
-</div>
-
 <div class="dash">
-  <section class="card panel full">{{ month_cal() }}</section>
+  {# Плитки — столбиком справа от календаря; на узком экране — над ним #}
+  <div class="mc-row">
+    <div class="kpis">
+      <div class="kpi k1"><div><b id="k-books"></b><span id="k-books-t"></span></div>{{ stat_pic('books') }}</div>
+      <div class="kpi k2"><div><b id="k-pages"></b><span id="k-pages-t"></span></div>{{ stat_pic('pages') }}</div>
+      <div class="kpi k3"><div><b id="k-rating"></b><span>средняя оценка из&nbsp;5</span></div>{{ stat_pic('rating') }}</div>
+      <div class="kpi k4"><div><span>книга каждые</span><b id="k-days"></b><span id="k-days-t">дней</span></div>{{ stat_pic('tempo') }}</div>
+    </div>
+    <section class="card panel">{{ month_cal() }}</section>
+  </div>
   {# Ряды: месяцы + авторы, жанры + дни с книгой, год за годом — карточки в ряду одной высоты; раскрыт список книг — растёт только его карточка #}
   <section class="card panel p-wide">
     <div class="card-head">
@@ -58,8 +60,6 @@
 // Каждый элемент — одно прочтение: d — дата окончания (null — «прочитано» без даты),
 // id/t/c — книга, p — страницы, r — оценка, g — мой жанр, a — авторы, s — дата начала, k — книга/фанфик
 const READS = {{ reads_json|safe }};
-// Начатое и не дочитанное: s — дата начала, now — читаю сейчас
-const OPEN_READS = {{ (open_json or '[]')|safe }};
 const THIS_YEAR = {{ year }};
 </script>
 <script src="/static/stats.js?v={{ CSS_V }}"></script>

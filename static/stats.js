@@ -308,72 +308,83 @@ function drawAuthors(list) {
   }
 }
 
-// ---------- календарь месяца: обложки по дням
-// Точных «в какой день читала» в базе нет — есть начало и конец: книга стоит во всех днях между ними.
+// ---------- календарь месяца: обложка — в тот день, когда книга дочитана
 const MONTHS_OF = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const Cal = (() => {
   if (!$('mc-grid')) return null;
   const now = new Date(), today = iso(now.getFullYear(), now.getMonth(), now.getDate());
-  // from–to — дни в календаре; больше 400 дней — скорее ошибка в датах, оставляем только последний день
-  const spans = READS.filter(r => r.d).map(r => ({...r, from: r.s && dayDiff(r.s, r.d) <= 400 ? r.s : r.d, to: r.d}))
-    .concat(OPEN_READS.map(r => {
-      const live = r.now && r.s <= today && dayDiff(r.s, today) <= 400;
-      return {...r, from: r.s, to: live ? today : r.s};
-    }));
-  // первой — дочитанная в этот день, потом начатая позже: долгая книга не закрывает собой остальные
-  const on = day => spans.filter(r => r.from <= day && day <= r.to)
-    .sort((a, b) => (b.d === day) - (a.d === day) || b.from.localeCompare(a.from));
+  const done = READS.filter(r => r.d), on = day => done.filter(r => r.d === day);
   const num = s => +s.slice(0, 4) * 12 + +s.slice(5, 7) - 1;   // номер месяца от нулевого года
-  const last = num(today), first = Math.min(last, ...spans.map(r => num(r.from)));
+  const last = num(today), first = Math.min(last, ...done.map(r => num(r.d)));
   let month = last;
 
   const cover = b => {
     if (!b.c) return el('span', 'mc-c tone-' + (b.id % 6), b.t);
     const i = el('img', 'mc-c'); i.src = b.c; i.alt = ''; i.loading = 'lazy'; return i;
   };
-  const note = (b, day) => {
-    const n = dayDiff(b.from, day) + 1;
-    if (b.d === day) return b.s && b.from === b.s ? `Дочитала за ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'Дочитала';
-    return n === 1 ? 'Начала' : `${n}-й день`;
+  const note = b => {
+    const n = b.s ? Math.round((Date.parse(b.d) - Date.parse(b.s)) / 864e5) + 1 : 0;
+    return n ? `Дочитала за ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'Дочитала';
   };
+  // Окошко с книгами дня: у нажатой клетки, прокручивается вместе со страницей.
+  // Закрыть — та же клетка, нажатие мимо, крестик или Esc
+  const pop = $('mc-day');
+  let open = null;
+  const close = () => { if (!open) return; open.setAttribute('aria-expanded', 'false'); open = null; pop.hidePopover(); };
   function show(day, btn) {
-    $('mc-grid').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
-    const ul = el('ul');
+    if (open === btn) return close();
+    close();
+    const title = `${+day.slice(8)} ${MONTHS_OF[month % 12]}`, x = el('button', 'mc-x', '×'), ul = el('ul');
+    x.type = 'button'; x.setAttribute('aria-label', 'Закрыть'); x.onclick = () => { const b = open; close(); b?.focus(); };
     for (const b of on(day)) {
       const li = el('li'), a = el('a'), t = el('span'); a.href = `/book/${b.id}`;
-      t.append(el('b', '', b.t), el('small', b.d === day ? 'done' : '', note(b, day)));
+      t.append(el('b', '', b.t));
+      if (b.a) t.append(el('small', '', b.a));
+      const facts = [b.r != null && `★ ${b.r.toLocaleString('ru-RU')}`, b.p && `${b.p.toLocaleString('ru-RU')} стр.`, b.g].filter(Boolean);
+      if (facts.length) t.append(el('small', '', facts.join(' · ')));
+      t.append(el('small', 'fin', note(b)));
       a.append(cover(b), t); li.append(a); ul.append(li);
     }
-    $('mc-day').replaceChildren(el('h3', '', `${+day.slice(8)} ${MONTHS_OF[month % 12]}`), ul);
+    pop.setAttribute('aria-label', title);
+    pop.replaceChildren(el('h3', '', title), x, ul);
+    pop.showPopover(); open = btn; btn.setAttribute('aria-expanded', 'true');
+    // под клеткой по центру; не влезает вниз — над ней; не выходит за левый край календаря (там меню) и за экран
+    const c = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+    const bar = document.querySelector('.tabbar')?.offsetHeight || 0;
+    const up = c.bottom + 8 + h > innerHeight - bar && c.top - 8 - h > 0;
+    const lo = Math.max(10, Math.min($('mc-grid').getBoundingClientRect().left, vw - w - 10));
+    pop.style.left = Math.max(lo, Math.min(c.left + c.width / 2 - w / 2, vw - w - 10)) + scrollX + 'px';
+    pop.style.top = (up ? c.top - 8 - h : c.bottom + 8) + scrollY + 'px';
+    pop.focus({preventScroll: true});
   }
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target) && !open.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const b = open; close(); b.focus(); } });
+  addEventListener('resize', close);
   function render() {
+    close();
     const y = Math.floor(month / 12), m = month % 12, grid = $('mc-grid');
     const pad = (new Date(y, m, 1).getDay() + 6) % 7, count = new Date(y, m + 1, 0).getDate();
     $('mc-title').textContent = `${MONTHS_NAME[m]} ${y}`;
     $('mc-prev').disabled = month <= first; $('mc-next').disabled = month >= last;
     grid.replaceChildren(...Array.from({length: pad}, () => el('span', 'mc-d')));
-    let pick = null;
     for (let d = 1; d <= count; d++) {
-      const day = iso(y, m, d), list = on(day), done = list.filter(b => b.d === day);
+      const day = iso(y, m, d), list = on(day);
       const cell = el(list.length ? 'button' : 'span', 'mc-d' + (day === today ? ' today' : '') + (day > today ? ' fut' : ''));
       cell.append(el('i', '', d));
       if (list.length) {
         cell.type = 'button';
-        cell.setAttribute('aria-label', `${d} ${MONTHS_OF[m]}: ${list.map(b => b.t + (b.d === day ? ' (дочитала)' : '')).join(', ')}`);
+        cell.setAttribute('aria-label', `${d} ${MONTHS_OF[m]}: ${list.map(b => b.t).join(', ')}`);
         const box = el('span', 'mc-b'); box.append(cover(list[0]));
-        if (done.length) box.append(el('span', 'mc-ok', '✓'));
         if (list.length > 1) box.append(el('span', 'mc-n', `+${list.length - 1}`));
         cell.append(box);
-        cell.onclick = () => { show(day, cell); $('mc-day').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
-        pick = [day, cell];   // сразу открыт последний день с книгой
+        cell.setAttribute('aria-expanded', 'false');
+        cell.onclick = () => show(day, cell);
       }
       grid.append(cell);
     }
-    const fin = spans.filter(r => r.d && num(r.d) === month).length;
-    $('mc-lead').textContent = fin ? `Дочитано: ${books(fin)}. Нажми на день — покажу, что читала` : 'Нажми на день — покажу, что читала';
-    if (pick) show(...pick); else $('mc-day').replaceChildren(el('p', 'muted empty', 'Дней с книгой нет'));
+    const fin = done.filter(r => num(r.d) === month).length;
+    $('mc-lead').textContent = fin ? `Дочитано: ${books(fin)}. Нажми на обложку — расскажу о книге` : 'В этом месяце ничего не дочитано';
   }
   const go = n => { month = Math.min(last, Math.max(first, n)); render(); };
   $('mc-prev').onclick = () => go(month - 1);
