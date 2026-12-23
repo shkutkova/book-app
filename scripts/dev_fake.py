@@ -223,7 +223,7 @@ def _colbk(bid):
     return B(bid, "finished" if bid % 2 else "want_to_read", cov=_ART[bid % 7] if bid % 4 else None)
 _ord = lambda: sorted(COLS.values(), key=lambda c: -c["t"])
 queries.collections = lambda u: [dict(id=c["id"], name=c["name"], color=c["color"], n=len(c["books"]),
-                                      covers=[_colbk(b) for b, _ in sorted(c["books"].items(), key=lambda x: -x[1])][:8]) for c in _ord()]
+                                      covers=[_colbk(b) for b, _ in sorted(c["books"].items(), key=lambda x: -x[1])][:3]) for c in _ord()]
 queries.book_collections = lambda u, bid: [dict(id=c["id"], name=c["name"], color=c["color"], has=bid in c["books"]) for c in _ord()]
 queries.collection = lambda u, cid: (lambda c: c and {"id": c["id"], "name": c["name"], "color": c["color"]})(COLS.get(cid))
 queries.collection_books = lambda u, cid: [_colbk(b) for b, _ in sorted(COLS[cid]["books"].items(), key=lambda x: -x[1])]

@@ -348,12 +348,12 @@ def series_names() -> list[str]:
 # ------------------------------------------------------------------ подборки
 
 def collections(user_id: str) -> list[dict]:
-    """Подборки для страницы «Подборки»: сколько книг и до восьми последних обложек; сверху — куда добавляла недавно."""
+    """Подборки для страницы «Подборки»: сколько книг и до трёх последних обложек; сверху — куда добавляла недавно."""
     return fetch_all("""
         select c.id, c.name, c.color, count(cb.book_id)::int as n,
                coalesce((select json_agg(x) from (
                    select b.id, b.title, b.title_ru, b.cover_url from collection_books cb2 join books b on b.id = cb2.book_id
-                    where cb2.collection_id = c.id order by cb2.added_at desc limit 8) x), '[]') as covers
+                    where cb2.collection_id = c.id order by cb2.added_at desc limit 3) x), '[]') as covers
         from collections c left join collection_books cb on cb.collection_id = c.id
         where c.user_id = %(u)s
         group by c.id

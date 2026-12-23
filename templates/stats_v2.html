@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, stat_pic %}
-{% from "_v2.html" import ach_card, days_cal, month_cal %}
+{% from "_v2.html" import ach_card, days_cal, month_cal, month_list %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
 {# Статистика, новый вид (как в примерочной): плитки, «Дни с книгой» + достижения, по месяцам и жанры (на всю ширину), год за годом.
@@ -58,6 +58,7 @@
     <section class="gc v2-year"><h2>Год за годом</h2><p class="lead">Сколько книг в каждом месяце. Чем ярче клетка — тем больше.</p>
     <div class="scroll"><div class="heat" id="year-table"></div></div></section>
   </section>
+  <section class="gc ml-card">{{ month_list() }}</section>
 </div>
 <script>
 const READS = {{ reads_json|safe }};

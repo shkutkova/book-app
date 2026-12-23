@@ -341,9 +341,8 @@ html[data-v2] :is(.sring b,.nextq li b){color:transparent;-webkit-text-fill-colo
  -webkit-text-stroke:.5px var(--tc,#fff);filter:drop-shadow(0 1px 3px #1b083899);text-shadow:none}
 html[data-v2] .sring b{font-family:'Unbounded',system-ui,sans-serif;font-weight:700}
 html[data-v2] .nextq li b{font-family:'Nunito',system-ui,sans-serif;font-weight:800}
-/* подборки: цвет названия — свой цвет подборки (--c); плитка — как карточки, страница подборки — крупно пустым контуром */
-html[data-v2] .col-tile>b{--tc:var(--c);color:transparent;-webkit-text-fill-color:color-mix(in oklab,var(--tc,#fff) 55%,transparent);
- -webkit-text-stroke:.5px var(--tc,#fff);filter:drop-shadow(0 1px 3px #1b083899);text-shadow:none;font-family:'Unbounded',system-ui,sans-serif;font-weight:700}
+/* подборки: на странице подборки название — крупно, пустым контуром её цвета (--c) */
+html[data-v2] .col-tile b{font-size:1.5rem}@media (max-width:640px){html[data-v2] .col-tile b{font-size:1.25rem}}
 html[data-v2] h1.col-title{--tc:var(--c);font:700 clamp(1.6rem,1rem + 2vw,2.5rem)/1.12 'Unbounded',system-ui,sans-serif;letter-spacing:-.02em;
  color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.2px var(--tc);text-shadow:none;
  filter:drop-shadow(0 0 6px color-mix(in oklab,var(--tc) 60%,transparent))}

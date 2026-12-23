@@ -5,44 +5,28 @@
 {%- set a = n % 10 -%}{%- set b = n % 100 -%}
 {{ one if a == 1 and b != 11 else (few if 2 <= a <= 4 and (b < 12 or b > 14) else many) }}
 {%- endmacro %}
-{% macro cv(x) -%}
-{% if x and x.cover_url %}<img src="{{ x.cover_url }}" alt="" loading="lazy">{% elif x %}<span class="img tone-{{ x.id % 6 }}">{{ x.title_ru or x.title }}</span>{% else %}<span class="ph"></span>{% endif %}
-{%- endmacro %}
+{# Плитка-баннер: фон — размытая обложка в цвете подборки, справа две последние добавленные книги #}
+{% macro tile(href, color, name, note, covers) %}
+<a class="col-tile c-{{ color }}" href="{{ href }}">
+  {% if covers and covers[0].cover_url %}<img class="bg" src="{{ covers[0].cover_url }}" alt="">{% endif %}
+  <span class="tx"><b>{{ name }}</b><small>{{ note }}</small></span>
+  <span class="cv">{% for x in covers[:2] %}<span class="k">{% if x.cover_url %}<img src="{{ x.cover_url }}" alt="" loading="lazy">{% else %}<span class="nc tone-{{ x.id % 6 }}">{{ x.title_ru or x.title }}</span>{% endif %}</span>{% else %}<span class="k none"></span>{% endfor %}</span>
+</a>
+{% endmacro %}
 {% block content %}
-{# Свои подборки — плитки как в Fable: рамка своего цвета, большая обложка и две маленькие (последние добавленные).
-   Последняя плитка — «Новая подборка». Книги в подборку кладутся со страницы книги: «В подборку ▾» #}
+{# Свои подборки — баннеры. Книги в подборку кладутся со страницы книги: «В подборку ▾» #}
 <div class="list-head">
   <h1 class="with-booky"><img src="/static/img/booky/1-06.webp" alt="">Подборки</h1>
 </div>
 
-{% include "_col_variants.html" %}
+<form class="cols-new" method="post" action="/collections">
+  <input name="name" maxlength="60" required placeholder="Новая подборка" aria-label="Название новой подборки">
+  <button class="nb main">Создать</button>
+</form>
 <div class="cols-grid">
   {# «МИНИ» собираются сами (queries.minis) — всегда первой плиткой, изменить или удалить нельзя #}
-  {% if minis %}
-  <a class="col-tile c-butter" href="/collections/mini">
-    <span class="tile">
-      <span class="big">{{ cv(minis[0]) }}</span>
-      <span class="sm">{{ cv(minis[1] if minis|length > 1 else none) }}{{ cv(minis[2] if minis|length > 2 else none) }}</span>
-    </span>
-    <b>МИНИ</b>
-    <small>{{ minis|length }} {{ plural(minis|length, 'фанфик', 'фанфика', 'фанфиков') }} · собирается сама</small>
-  </a>
-  {% endif %}
-  {% for c in cols %}
-  <a class="col-tile c-{{ c.color }}" href="/collections/{{ c.id }}">
-    <span class="tile">
-      <span class="big">{{ cv(c.covers[0] if c.covers|length > 0 else none) }}</span>
-      <span class="sm">{{ cv(c.covers[1] if c.covers|length > 1 else none) }}{{ cv(c.covers[2] if c.covers|length > 2 else none) }}</span>
-    </span>
-    <b>{{ c.name }}</b>
-    <small>{% if c.n %}{{ c.n }} {{ plural(c.n, 'книга', 'книги', 'книг') }}{% else %}пока пусто{% endif %}</small>
-  </a>
-  {% endfor %}
-  <form class="col-tile new" method="post" action="/collections">
-    <label class="tile" for="new-col">+</label>
-    <input id="new-col" name="name" maxlength="60" required placeholder="Новая подборка" aria-label="Название новой подборки">
-    <button class="nb main">Создать</button>
-  </form>
+  {% if minis %}{{ tile('/collections/mini', 'butter', 'МИНИ', minis|length ~ ' ' ~ plural(minis|length, 'фанфик', 'фанфика', 'фанфиков') ~ ' · собирается сама', minis) }}{% endif %}
+  {% for c in cols %}{{ tile('/collections/' ~ c.id, c.color, c.name, (c.n ~ ' ' ~ plural(c.n, 'книга', 'книги', 'книг')) if c.n else 'пока пусто', c.covers) }}{% endfor %}
 </div>
 {% if not cols %}
 <p class="muted cols-hint">Подборка — своя полка: «Тёмная академия», «Перечитать», «Осенние уютные». Создай её здесь

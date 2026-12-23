@@ -308,6 +308,33 @@ function drawAuthors(list) {
   }
 }
 
+// обложка для календаря и списка месяцев; нет картинки — цветная с названием
+const cover = b => {
+  if (!b.c) return el('span', 'mc-c tone-' + (b.id % 6), b.t);
+  const i = el('img', 'mc-c'); i.src = b.c; i.alt = ''; i.loading = 'lazy'; return i;
+};
+
+// ---------- прочитанное по месяцам: новые сверху, пустые месяцы пропускаются
+const ROW_COLORS = ['lilac', 'sky', 'mint', 'butter', 'peach', 'pink'];
+function drawMonths(list) {
+  const by = {};
+  for (const r of list) if (r.d) (by[r.d.slice(0, 7)] ??= []).push(r);
+  const keys = Object.keys(by).sort().reverse();
+  $('ml-title').textContent = 'Прочитанное по месяцам' + (period === 'all' ? '' : ` · ${period}`);
+  $('ml-lead').textContent = keys.length ? 'Нажми на обложку — откроется книга' : 'За этот период прочитанного нет';
+  $('ml').replaceChildren(...keys.map(k => {
+    const m = +k.slice(5) - 1, row = el('section', 'ml-r c-' + ROW_COLORS[m % 6]), head = el('div'), box = el('div', 'ml-c');
+    const pages = by[k].reduce((s, r) => s + r.p, 0);
+    head.append(el('h3', '', MONTHS_NAME[m] + (period === 'all' ? ` ${k.slice(0, 4)}` : '')), el('small', '', books(by[k].length)));
+    if (pages) head.append(el('small', '', `${num(pages)} стр.`));
+    for (const r of by[k]) {
+      const a = el('a'); a.href = `/book/${r.id}`; a.title = r.t; a.setAttribute('aria-label', r.t);
+      a.append(cover(r)); box.append(a);
+    }
+    row.append(head, box); return row;
+  }));
+}
+
 // ---------- календарь месяца: обложка — в тот день, когда книга дочитана
 const MONTHS_OF = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -319,10 +346,6 @@ const Cal = (() => {
   const last = num(today), first = Math.min(last, ...done.map(r => num(r.d)));
   let month = last;
 
-  const cover = b => {
-    if (!b.c) return el('span', 'mc-c tone-' + (b.id % 6), b.t);
-    const i = el('img', 'mc-c'); i.src = b.c; i.alt = ''; i.loading = 'lazy'; return i;
-  };
   const note = b => {
     const n = b.s ? Math.round((Date.parse(b.d) - Date.parse(b.s)) / 864e5) + 1 : 0;
     return n ? `Дочитала за ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'Дочитала';
@@ -398,6 +421,7 @@ function draw() {
   if (has('k-books')) drawTiles(list);
   if (has('time-chart')) drawTime();
   if (Cal && period !== 'all') Cal.year(period);
+  if (has('ml')) drawMonths(list);
   if (has('genre-chart')) drawGenres(list);
   if (has('author-chart')) drawAuthors(list);
 }

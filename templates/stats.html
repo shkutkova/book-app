@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, stat_pic %}
-{% from "_v2.html" import days_cal, month_cal %}
+{% from "_v2.html" import days_cal, month_cal, month_list %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
 <div class="stats-head">
@@ -52,6 +52,7 @@
     <h2>Год за годом</h2><p class="lead">Сколько книг в каждом месяце. Чем ярче клетка — тем больше.</p>
     <div class="scroll"><div class="heat" id="year-table"></div></div>
   </section>
+  <section class="card panel full">{{ month_list() }}</section>
 </div>
 {% endblock %}
 
