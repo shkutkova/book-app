@@ -229,6 +229,10 @@ html[data-look=new]{
 
  /* блоки на всех страницах — тот же почти прозрачный ободок, по нему за курсором идёт пастельная дуга (glow.js) */
  :is(.card,.glass,.title-block){position:relative;border-color:#ffffff29}
+ /* где много текста — «Читаю сейчас» и страница книги — то же светлое стекло, немного приглушены блики за ним; у текста описания — мягкая тень */
+ :is(.stage.gl,.book-page .bp-title,.book-page .bp-desc,.book-page .bp-review){background:#ffffff14;
+  -webkit-backdrop-filter:blur(20px) saturate(1.3) brightness(.74);backdrop-filter:blur(20px) saturate(1.3) brightness(.74)}
+ .bp-desc .desc p{text-shadow:0 1px 4px #0b0418a6}
 }
 
 /* остальные страницы в новом виде: без наклеек в заголовках (привидение теперь одно — помощник),
