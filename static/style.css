@@ -555,11 +555,15 @@ h1.with-booky img{width:clamp(56px,8vw,84px);height:auto;margin:-.6rem 0;filter:
 .mc-d.today i{border-radius:99px;background:var(--p-butter);color:var(--ink)}
 button.mc-d{cursor:pointer;transition:background .15s}button.mc-d:hover{background:#ffffff1f}
 .mc-d[aria-expanded="true"]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--p-lilac)}
-.mc-b{position:relative;width:min(100%,54px)}
+.mc-b{position:relative;width:min(100%,70px);margin:auto}
+/* день с книгой: обложка почти во всю клетку, число и «+N» — поверх неё в углах */
+.mc-d:has(.mc-b){padding:3px}
+.mc-d:has(.mc-b) i{position:absolute;z-index:1;top:4px;left:4px;padding:1px 6px;border-radius:99px;background:#14052cd9;color:#fff}
+.mc-d.today:has(.mc-b) i{background:var(--p-butter);color:var(--ink)}
 .mc-c{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 6px 12px -6px #000a}
-span.mc-c{overflow:hidden;padding:3px;color:var(--ink);font-size:.5rem;line-height:1.15;font-weight:800;text-align:left;overflow-wrap:anywhere}
+span.mc-c{overflow:hidden;padding:24px 5px 5px;color:var(--ink);font-size:.5rem;line-height:1.15;font-weight:800;text-align:left;overflow-wrap:anywhere}
 .mc-n{position:absolute;display:grid;place-items:center;height:20px;min-width:20px;border-radius:99px;font-size:.7rem;font-weight:800;line-height:1}
-.mc-n{right:-8px;bottom:-4px;padding:0 5px;background:#14052c;color:#fff}
+.mc-n{right:-4px;bottom:3px;padding:0 5px;background:#14052c;color:#fff}
 /* окошко дня — поверх страницы (popover), место у клетки ставит stats.js */
 .mc-day{position:absolute;inset:auto;margin:0;width:min(330px,calc(100vw - 20px));max-height:min(420px,70vh);overflow-y:auto;padding:.9rem;
  --mut:#efe6ff;border:1px solid #ffffff66;border-radius:20px;background:linear-gradient(150deg,#ffffff38,#ffffff14);color:var(--text);outline:0;
@@ -587,7 +591,8 @@ html[data-v2] .mc-row .tl .st-pic{color:#ffe7b0;filter:drop-shadow(0 2px 5px #1b
 @media (max-width:640px){.mc-row .tl .st-pic{top:.45rem;right:.45rem;width:36px;height:36px}}
 .mc-row .kpi b{font-size:1.5rem;line-height:1.25;white-space:nowrap}.mc-row .tl small+b{margin-top:.2rem}
 @media (max-width:640px){.mc-week,.mc-grid{gap:3px}.mc-d{min-height:84px;padding:3px 2px 6px;border-radius:9px}.mc-d i{font-size:.68rem;padding:0 3px}
- .mc-b{width:min(100% - 6px,40px)}.mc-n{height:17px;min-width:17px;font-size:.62rem;right:-5px;padding:0 4px}
+ .mc-b{width:min(100%,54px)}.mc-n{height:17px;min-width:17px;font-size:.62rem;right:1px;bottom:2px;padding:0 4px}
+ .mc-d:has(.mc-b){padding:2px}.mc-d:has(.mc-b) i{top:2px;left:2px;padding:0 5px}span.mc-c{padding:18px 3px 3px}
  .mc-nav{width:100%;justify-content:space-between}}
 @media (max-width:640px){.chart{min-height:200px}.chart.tall{height:240px}.col small{font-size:.62rem}.val{font-size:.68rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

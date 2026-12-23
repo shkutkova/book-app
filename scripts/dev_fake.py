@@ -215,11 +215,15 @@ _tick = _it.count(100)
 COLS = {1: {"id": 1, "name": "Тёмная академия", "color": "lilac", "books": {9: 5, 1: 4, 300: 3}, "t": 5},
         2: {"id": 2, "name": "Перечитать", "color": "mint", "books": {7: 2}, "t": 2},
         3: {"id": 3, "name": "Ангст, чтобы плакать", "color": "peach", "books": {}, "t": 1}}
+for _i, (_n, _k) in enumerate([("Осенние уютные", 9), ("От врагов к возлюбленным", 24), ("Вампиры", 5), ("Дочитать до лета", 4),
+                               ("Лучшее за год", 12), ("Мафия и опасные мужчины с очень длинным названием", 7)]):
+    COLS[4 + _i] = {"id": 4 + _i, "name": _n, "color": ["sky", "pink", "butter", "lilac", "mint", "peach"][_i], "books": {20 + _i * 5 + j: j for j in range(_k)}, "t": -_i}
+_ART = [COV] + [f"/static/img/v2/{n}.webp" for n in ("cardbg_books", "cardbg_castle", "cardbg_hour", "cardbg_quill", "now_bg", "bg_home")]  # вместо обложек — картинки сайта
 def _colbk(bid):
-    return B(bid, "finished" if bid % 2 else "want_to_read", cov=COV if bid % 3 else None)
+    return B(bid, "finished" if bid % 2 else "want_to_read", cov=_ART[bid % 7] if bid % 4 else None)
 _ord = lambda: sorted(COLS.values(), key=lambda c: -c["t"])
 queries.collections = lambda u: [dict(id=c["id"], name=c["name"], color=c["color"], n=len(c["books"]),
-                                      covers=[_colbk(b) for b, _ in sorted(c["books"].items(), key=lambda x: -x[1])][:3]) for c in _ord()]
+                                      covers=[_colbk(b) for b, _ in sorted(c["books"].items(), key=lambda x: -x[1])][:8]) for c in _ord()]
 queries.book_collections = lambda u, bid: [dict(id=c["id"], name=c["name"], color=c["color"], has=bid in c["books"]) for c in _ord()]
 queries.collection = lambda u, cid: (lambda c: c and {"id": c["id"], "name": c["name"], "color": c["color"]})(COLS.get(cid))
 queries.collection_books = lambda u, cid: [_colbk(b) for b, _ in sorted(COLS[cid]["books"].items(), key=lambda x: -x[1])]
