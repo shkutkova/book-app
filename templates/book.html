@@ -18,6 +18,7 @@
 {% if b.kind == 'fanfic' and 'genres' not in tags and meta.get('tags') %}{% set tags = dict(tags, genres=meta.tags) %}{% endif %}
 {# Сетка: обложка слева, справа название и строка «моё»; ниже описание и метки. На телефоне — одной колонкой #}
 {{ back('/fanfics' if b.kind == 'fanfic' else '/books') }}
+{% include "_desc_variants.html" %}
 <section class="book-page">
   {# новый вид: верхний блок «Витрина» — подложка под обложкой, названием и «моим», справа чёткая картинка (v2.css) #}
   {% if is_v2(request) %}<div class="v2-hero" aria-hidden="true"></div>{% endif %}

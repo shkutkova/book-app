@@ -343,6 +343,8 @@ html[data-v2] .sring b{font-family:'Unbounded',system-ui,sans-serif;font-weight:
 html[data-v2] .nextq li b{font-family:'Nunito',system-ui,sans-serif;font-weight:800}
 /* подборки: на странице подборки название — крупно, пустым контуром её цвета (--c) */
 html[data-v2] .col-tile b{font-size:1.5rem}@media (max-width:640px){html[data-v2] .col-tile b{font-size:1.25rem}}
+/* страница книги: картинка фона темнее — светлые места не спорят с текстом */
+html[data-v2]:has(.book-page) .v2-bg{filter:brightness(.6)}
 html[data-v2] h1.col-title{--tc:var(--c);font:700 clamp(1.6rem,1rem + 2vw,2.5rem)/1.12 'Unbounded',system-ui,sans-serif;letter-spacing:-.02em;
  color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.2px var(--tc);text-shadow:none;
  filter:drop-shadow(0 0 6px color-mix(in oklab,var(--tc) 60%,transparent))}

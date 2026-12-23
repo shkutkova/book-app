@@ -22,4 +22,5 @@
     measure();
   });
   measure();
+  addEventListener('desc-measure', measure);  // примерка видов описания (_desc_variants.html)
 })();
