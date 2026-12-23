@@ -122,27 +122,31 @@ html[data-look=new]{
  .bot svg{width:100%;display:block}
  .bot .eyes{transition:transform .15s}
  .bot .eyes ellipse{transform-box:fill-box;transform-origin:center;animation:look-blink 5s infinite}
- .bubble{pointer-events:auto;max-width:250px;background:#fffffff2;color:var(--ink);font:600 .92rem/1.35 var(--body);padding:12px 16px;border-radius:20px 20px 4px 20px;margin:0 0 50px;
-  box-shadow:0 18px 36px -16px #000a;transform-origin:100% 100%;transition:opacity .4s}
- .bubble.pop{animation:look-pop .5s var(--e)}
- .bubble.off{opacity:0;pointer-events:none}
+ .bubble{pointer-events:auto;max-width:250px;color:#fff;font:600 .92rem/1.35 var(--body);padding:12px 16px;border-radius:20px 20px 4px 20px;margin:0 0 50px;
+  transform-origin:100% 100%}
+ /* подсказка и карточка советов — прозрачное стекло, как окошко книги в календаре (.mc-day); темнее его: под ними бывают светлые плитки.
+    Появляются без прозрачности: с ней стекло не размывает фон */
+ :is(.bubble,.gh){background:linear-gradient(150deg,#ffffff2e,#ffffff12);border:1px solid #ffffff66;box-shadow:inset 0 1px 0 #ffffff80,0 24px 44px -14px #0b0020;
+  -webkit-backdrop-filter:blur(26px) saturate(1.3) brightness(.45);backdrop-filter:blur(26px) saturate(1.3) brightness(.45)}
+ .bubble.pop{animation:gh-in .4s var(--e)}
+ .bubble.off{opacity:0;transition:opacity .4s;pointer-events:none}
  /* советы привидения: карточка над ним */
- .gh{position:absolute;right:0;bottom:calc(100% + 10px);width:min(370px,calc(100vw - 2rem));box-sizing:border-box;pointer-events:auto;padding:16px;border-radius:26px 26px 8px 26px;background:#fffaf4;color:var(--ink);
-  box-shadow:0 26px 60px -18px #000c;transform-origin:92% 100%;animation:look-pop .35s var(--e)}
+ .gh{position:absolute;right:0;bottom:calc(100% + 10px);width:min(370px,calc(100vw - 2rem));box-sizing:border-box;pointer-events:auto;padding:16px;border-radius:26px 26px 8px 26px;color:#fff;
+  transform-origin:92% 100%;animation:gh-in .35s var(--e)}
  .gh[hidden]{display:none}
  .gh button{all:unset;box-sizing:border-box;cursor:pointer;width:auto;animation:none;filter:none;font:700 .84rem/1.2 var(--body);border-radius:99px;transition:background .2s}
- .gh button:focus-visible,.gh a:focus-visible{outline:2px solid #7a4fe0;outline-offset:2px}
- .gh .gh-x{position:absolute;right:10px;top:10px;width:32px;height:32px;display:grid;place-items:center;font-size:1.3rem;color:#5d4a78}.gh .gh-x:hover{background:#26113f14}
- .gh .gh-h{padding-right:34px;font-weight:700;font-size:.84rem;color:#5d4a78}
+ .gh button:focus-visible,.gh a:focus-visible{outline:2px solid var(--p-butter);outline-offset:2px}
+ .gh .gh-x{position:absolute;right:10px;top:10px;width:32px;height:32px;display:grid;place-items:center;font-size:1.3rem;color:#efe6ff}.gh .gh-x:hover{background:#ffffff26}
+ .gh .gh-h{padding-right:34px;font-weight:700;font-size:.84rem;color:#efe6ff}
  .gh-card{display:grid;grid-template-columns:92px 1fr;gap:14px;margin:14px 0}
  .gh-c{display:block;text-decoration:none}.gh-c :is(img,.img){display:block;width:92px;height:138px;object-fit:cover;border-radius:10px;box-shadow:0 10px 18px -10px #26113f99}
  .gh-c .img{display:grid;place-items:center;box-sizing:border-box;padding:8px;font:700 .68rem/1.2 var(--display);text-align:center;color:var(--ink);overflow:hidden}
- .gh-t{display:block;font:700 1rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
- .gh p{margin:0}.gh .gh-a{margin:.3rem 0 .55rem;font-size:.84rem;color:#5d4a78}.gh-w{font-size:.9rem;line-height:1.4}
+ .gh-t{display:block;font:700 1rem/1.25 var(--display);color:#fff;overflow-wrap:anywhere}
+ .gh p{margin:0}.gh .gh-a{margin:.3rem 0 .55rem;font-size:.84rem;color:#efe6ff}.gh-w{font-size:.9rem;line-height:1.4}
  .gh-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
- .gh-r button{padding:.6rem 1.05rem;box-shadow:inset 0 0 0 1.5px #26113f33}.gh-r button:hover{background:#26113f0f}
- .gh-r .main{background:var(--p-butter);box-shadow:none}.gh-r .main:hover{background:#ffd873}
- .gh-ok{font-weight:700;font-size:.84rem;color:#1c6b4d}.gh-note{padding:4px 34px 4px 2px;font-weight:600;line-height:1.4}
+ .gh-r button{padding:.6rem 1.05rem;box-shadow:inset 0 0 0 1.5px #ffffff73}.gh-r button:hover{background:#ffffff26}
+ .gh-r .main{background:var(--p-butter);color:var(--ink);box-shadow:none}.gh-r .main:hover{background:#ffd873}
+ .gh-ok{font-weight:700;font-size:.84rem;color:var(--p-mint)}.gh-note{padding:4px 34px 4px 2px;font-weight:600;line-height:1.4}
 
  @media (min-width:761px){
   .stage{grid-template-columns:1fr 1fr;align-items:center;padding:1.4rem 2.8rem;min-height:390px}
@@ -348,3 +352,4 @@ html[data-look=new]{
  .cal-legend i{width:13px;height:13px}.cal-legend i:first-of-type{margin-left:.3rem}.cal-legend i:last-of-type{margin-right:.3rem}
  @media (min-width:761px){.p-year .heat{width:100%;grid-template-columns:3.2rem repeat(12,minmax(0,1fr)) 3.4rem}}
 }
+@keyframes gh-in{from{transform:translateY(12px) scale(.9)}}
