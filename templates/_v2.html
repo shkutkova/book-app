@@ -37,3 +37,22 @@
 </div>
 <div class="cal-legend">Без книги<i style="background:rgba(255,255,255,.08)"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i>дочитала</div>
 {% endmacro %}
+
+{# «Календарь месяца»: обложки по дням, рисует stats.js; в обоих видах (стили — style.css, .mc) #}
+{% macro month_cal() %}
+<div class="mc-head">
+  <div><h2>Календарь месяца</h2><p class="lead" id="mc-lead"></p></div>
+  <div class="mc-nav">
+    <button type="button" id="mc-prev" aria-label="Предыдущий месяц">‹</button>
+    <b id="mc-title" aria-live="polite"></b>
+    <button type="button" id="mc-next" aria-label="Следующий месяц">›</button>
+  </div>
+</div>
+<div class="mc">
+  <div>
+    <div class="mc-week" aria-hidden="true">{% for d in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] %}<span>{{ d }}</span>{% endfor %}</div>
+    <div class="mc-grid" id="mc-grid"></div>
+  </div>
+  <div class="mc-day" id="mc-day" aria-live="polite"></div>
+</div>
+{% endmacro %}

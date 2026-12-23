@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_v2.html" import days_cal %}
+{% from "_v2.html" import days_cal, month_cal %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
 <div class="stats-head">
@@ -16,6 +16,7 @@
 </div>
 
 <div class="dash">
+  <section class="card panel full">{{ month_cal() }}</section>
   {# Ряды: месяцы + авторы, жанры + дни с книгой, год за годом — карточки в ряду одной высоты; раскрыт список книг — растёт только его карточка #}
   <section class="card panel p-wide">
     <div class="card-head">
@@ -57,6 +58,8 @@
 // Каждый элемент — одно прочтение: d — дата окончания (null — «прочитано» без даты),
 // id/t/c — книга, p — страницы, r — оценка, g — мой жанр, a — авторы, s — дата начала, k — книга/фанфик
 const READS = {{ reads_json|safe }};
+// Начатое и не дочитанное: s — дата начала, now — читаю сейчас
+const OPEN_READS = {{ (open_json or '[]')|safe }};
 const THIS_YEAR = {{ year }};
 </script>
 <script src="/static/stats.js?v={{ CSS_V }}"></script>

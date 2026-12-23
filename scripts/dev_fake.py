@@ -23,6 +23,9 @@ rows.append({"finished_at": None, "id": 500, "title": "Без даты", "cover_
              "rating": 5, "genre": "Fantasy", "authors": "Rina Kent"})
 rows.append({"finished_at": date(2025, 11, 3), "id": 501, "title": "Прошлый год", "cover_url": None, "pages": 300,
              "rating": 4, "genre": "Romance", "authors": "Kate Stewart"})
+for i in range(16):  # последние недели — чтобы календарь месяца не был пустым
+    rows.append({"finished_at": date.today() - timedelta(days=3 * i + i % 2), "id": 510 + i, "title": f"Недавняя книга {i}", "cover_url": None,
+                 "pages": 320, "rating": 4, "genre": "Fantasy", "authors": "Rina Kent"})
 rows.sort(key=lambda r: (r["finished_at"] is not None, r["finished_at"] or date.min))
 for r in rows:  # новый вид: начало прочтения и книга/фанфик — для «дней на книгу», календаря и достижений
     r["started_at"] = r["finished_at"] - timedelta(days=random.randint(1, 9)) if r["finished_at"] else None
@@ -36,6 +39,11 @@ queries.achievements_data = lambda u: {
              + [{"started_at": date.today() - timedelta(days=4), "finished_at": None, "pages": 520, "kind": "book"}],
     "fives": 54, "finished": 136, "series_done": 22, "reviews": 3}
 COV = "https://assets.hardcover.app/edition/31173970/920e9d065f6a8cd28ac63e6b326607da89bea878.jpeg"
+for r in rows: r["cover_url"] = COV if r["id"] % 3 == 0 else None
+queries.open_reads = lambda u: [
+    {"started_at": date.today() - timedelta(days=12), "id": 1, "title": "Читаю давно", "cover_url": COV, "status": "reading"},
+    {"started_at": date.today() - timedelta(days=4), "id": 2, "title": "Читаю сейчас", "cover_url": None, "status": "reading"},
+    {"started_at": date.today() - timedelta(days=20), "id": 4, "title": "Бросила", "cover_url": None, "status": "dnf"}]
 def B(i, st, kind="book", cov=None, **k):
     d = {"id": i, "kind": kind, "title": f"The Serpent and the Wings of Night {i}" if i % 3 else f"Книга {i}",
          "title_ru": "ОКРОВАВЛЕННЫЙ,РАСПУТНЫЙ И ЖАЛКИЙ" if i == 1 else None,  # длинное, без пробела после запятой — проверка переноса
@@ -273,4 +281,4 @@ def _fake_home(mode: str):
     """Главная без «Читаю» (empty) или ещё и без очереди «Следующие» (nonext); normal — как обычно"""
     HOME_MODE[0] = mode
     return _Redir("/", 303)
-uvicorn.run(app, host="127.0.0.1", port=8011)
+uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8011)))

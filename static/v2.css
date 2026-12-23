@@ -241,6 +241,7 @@ html[data-v2] .book-page .bp-desc,html[data-v2] .book-page .bp-review{margin-top
 
 /* ---- статистика нового вида (stats_v2.html) */
 .v2s .t4{margin-bottom:18px}
+.mc-card{margin-bottom:18px}.mc-card .lead{margin:4px 0 14px}
 .v2-period .v2-btn{padding:7px 16px}
 .srow{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-bottom:18px}
 .srow .gc .ch{margin-bottom:12px}

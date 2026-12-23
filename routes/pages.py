@@ -313,9 +313,13 @@ def stats(request: Request):
               "g": genres.genre_of(r["kind"], r["genre"], r["hardcover_tags"], r["ficbook_meta"]), "a": r["authors"],
               "s": r["started_at"].isoformat() if r.get("started_at") else None, "k": r.get("kind")}
              for r in queries.stats(current_user_id())]
+    # для календаря месяца: начатое и не дочитанное; now — читаю сейчас (тянется до сегодня)
+    opened = [{"id": r["id"], "t": r["title"], "c": r["cover_url"], "s": r["started_at"].isoformat(),
+               "now": r["status"] == "reading"} for r in queries.open_reads(current_user_id())]
     # новый вид — плитки, «Дни с книгой», достижения; в старом из ach нужен только календарь «Дни с книгой»
     return templates.TemplateResponse(request, "stats_v2.html" if is_v2(request) else "stats.html", {
         "reads_json": json.dumps(reads, ensure_ascii=False).replace("</", "<\\/"),
+        "open_json": json.dumps(opened, ensure_ascii=False).replace("</", "<\\/"),
         "year": date.today().year, "ach": achievements(queries.achievements_data(current_user_id()))})
 
 

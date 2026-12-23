@@ -160,6 +160,18 @@ def stats(user_id: str) -> list[dict]:
         order by r.finished_at nulls first""", {"u": user_id})
 
 
+def open_reads(user_id: str) -> list[dict]:
+    """Начатые и не дочитанные прочтения — для календаря месяца. У брошенных и отложенных книг
+    день, когда чтение остановилось, неизвестен: status нужен, чтобы не тянуть их до сегодня."""
+    return fetch_all("""
+        select r.started_at, b.id, coalesce(b.title_ru, b.title) as title, b.cover_url, l.status
+        from reads r
+        join library l on l.user_id = r.user_id and l.book_id = r.book_id
+        join books b on b.id = r.book_id
+        where r.user_id = %(u)s and r.finished_at is null and r.started_at is not null
+        order by r.started_at""", {"u": user_id})
+
+
 def achievements_data(user_id: str) -> dict:
     """Для достижений нового вида: все прочтения (даты, страницы, книга/фанфик) и счётчики."""
     u = {"u": user_id}
